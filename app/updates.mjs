@@ -1,14 +1,14 @@
 const api='https://api.github.com/repos/Chlorex/SCDDB/releases?per_page=100';
 const releases='https://github.com/Chlorex/SCDDB/releases';
 export function versionParts(value){
- const match=/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(value||'');
- if(!match||match.slice(1,4).some(n=>!Number.isSafeInteger(Number(n))))return null;
- const pre=match[4]?.split('.')||[];if(pre.some(n=>/^\d+$/.test(n)&&n.length>1&&n[0]==='0'))return null;
- return {core:match.slice(1,4).map(Number),pre};
+ const match=/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(value||'');
+ if(!match||match.slice(1,5).some(n=>!Number.isSafeInteger(Number(n??0))))return null;
+ const pre=match[5]?.split('.')||[];if(pre.some(n=>/^\d+$/.test(n)&&n.length>1&&n[0]==='0'))return null;
+ return {core:match.slice(1,5).map(n=>Number(n??0)),pre};
 }
 export function compareVersions(a,b){
  a=versionParts(a);b=versionParts(b);if(!a||!b)throw Error('version');
- for(let i=0;i<3;i++)if(a.core[i]!==b.core[i])return Math.sign(a.core[i]-b.core[i]);
+ for(let i=0;i<4;i++)if(a.core[i]!==b.core[i])return Math.sign(a.core[i]-b.core[i]);
  if(!a.pre.length||!b.pre.length)return a.pre.length===b.pre.length?0:(a.pre.length?-1:1);
  for(let i=0;i<Math.max(a.pre.length,b.pre.length);i++){
   const x=a.pre[i],y=b.pre[i];if(x===y)continue;if(x===undefined)return -1;if(y===undefined)return 1;
@@ -32,6 +32,7 @@ export class UpdateChecker{
   try{
    const response=await this.fetcher(api,{headers:{Accept:'application/vnd.github+json','User-Agent':'SCDDB-update-check','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(6000),redirect:'error'});
    if(!response.ok)throw Error('http');const chunks=[];let bytes=0;
+   if(!response.body)throw Error('empty-body');
    for await(const chunk of response.body){bytes+=chunk.length;if(bytes>2*1024*1024)throw Error('size');chunks.push(Buffer.from(chunk));}
    this.value={status:'ready',current:this.current,...selectRelease(JSON.parse(Buffer.concat(chunks).toString('utf8')),this.current)};
   }catch{this.value={...this.value,status:'unavailable'};}

@@ -22,12 +22,16 @@ namespace SCDDB {
   private readonly C.TextBlock caption;
   private readonly string address,settingsFile;
   private readonly int port;
+  private readonly bool overlayWindow;
   private readonly CoreWebView2Environment environment;
   private readonly System.Windows.Forms.Timer timer;
   private string signature;
   private DashboardAppearance options=new DashboardAppearance();
-  private bool fullScreen,initialized,recoveryRequested,manuallyHidden,gameSuppressed;
+  private bool fullScreen,initialized,recoveryRequested,manuallyHidden,gameSuppressed,focusSuppressed;
   private string registeredShortcut;
+  private bool positionedOnPrimary;
+  private bool overlayPreferenceInitialized,overlayDefaultsPending;
+  private string overlayPreferenceSignature;
   private W.Rect previousBounds;
   private W.WindowState previousState;
   internal bool IsDisposed {get;private set;}
@@ -36,11 +40,11 @@ namespace SCDDB {
   [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")]static extern IntPtr GetWindowLongPtr(IntPtr h,int index);
   [DllImport("user32.dll",EntryPoint="SetWindowLongPtrW")]static extern IntPtr SetWindowLongPtr(IntPtr h,int index,IntPtr value);
   [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
-  internal DashboardWindow(string url,int localPort,CoreWebView2Environment shared,Icon icon,string key="window-1") {
-   WindowKey=key;address=url+(url.Contains("?")?"&":"?")+"window="+Uri.EscapeDataString(key);port=localPort;environment=shared;
+  internal DashboardWindow(string url,int localPort,CoreWebView2Environment shared,Icon icon,string key="window-1",bool overlay=false) {
+   WindowKey=key;overlayWindow=overlay;address=url+(url.Contains("?")?"&":"?")+"window="+Uri.EscapeDataString(key)+(overlay?"&overlay=1":"");port=localPort;environment=shared;
    var directory=Environment.GetEnvironmentVariable("SCDDB_DATA")??Environment.GetEnvironmentVariable("CITIZEN_HUD_DATA")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SCDDB");
    settingsFile=Path.Combine(directory,"display-settings.json");
-   window=new W.Window {Width=1440,Height=960,MinWidth=640,MinHeight=480,WindowStartupLocation=W.WindowStartupLocation.CenterScreen,WindowStyle=W.WindowStyle.None,AllowsTransparency=true,ResizeMode=W.ResizeMode.CanResizeWithGrip,UseLayoutRounding=true};
+   window=new W.Window {Width=1440,Height=960,MinWidth=640,MinHeight=480,WindowStartupLocation=overlay?W.WindowStartupLocation.Manual:W.WindowStartupLocation.CenterScreen,WindowStyle=W.WindowStyle.None,AllowsTransparency=true,ResizeMode=W.ResizeMode.CanResizeWithGrip,UseLayoutRounding=true};
    window.Icon=I.Imaging.CreateBitmapSourceFromHIcon(icon.Handle,W.Int32Rect.Empty,System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
    grid=new C.Grid();chromeRow=new C.RowDefinition{Height=new W.GridLength(30)};grid.RowDefinitions.Add(chromeRow);grid.RowDefinitions.Add(new C.RowDefinition{Height=new W.GridLength(1,W.GridUnitType.Star)});window.Content=grid;
    var chrome=new C.Grid{Background=new M.SolidColorBrush(M.Color.FromRgb(8,25,32))};chrome.ColumnDefinitions.Add(new C.ColumnDefinition{Width=new W.GridLength(1,W.GridUnitType.Star)});
@@ -58,8 +62,9 @@ namespace SCDDB {
     await web.EnsureCoreWebView2Async(environment);if(IsDisposed)return;
     web.CoreWebView2.Settings.AreDevToolsEnabled=false;web.CoreWebView2.Settings.AreDefaultContextMenusEnabled=false;
     web.CoreWebView2.NavigationStarting+=(sender,e)=>{if(e.Uri!="about:blank"&&!Policy.IsLocal(e.Uri,port))e.Cancel=true;};
+    web.CoreWebView2.NavigationCompleted+=(sender,e)=>{if(e.IsSuccess&&!IsDisposed){registeredShortcut=null;signature=null;RefreshAppearance();}};
     web.CoreWebView2.NewWindowRequested+=(sender,e)=>{e.Handled=true;if(e.IsUserInitiated&&Policy.IsExternal(e.Uri))try{Process.Start(new ProcessStartInfo(e.Uri){UseShellExecute=true});}catch{}};
-    web.CoreWebView2.WebMessageReceived+=(sender,e)=>{if(!Policy.IsLocal(e.Source,port)||new Uri(e.Source).AbsolutePath!="/dashboard")return;string value;try{value=e.TryGetWebMessageAsString();}catch{return;}if(value=="window-reactivate")PresentInteractive(false);else if(value=="overlay-suppress-on")SuppressGame(true);else if(value=="overlay-suppress-off")SuppressGame(false);else if(value=="fullscreen")ToggleFullScreen();else if(value=="language:de"||value=="language:en"||value=="language:fr"){if(LanguageChanged!=null)LanguageChanged();RefreshLanguage();}};
+    web.CoreWebView2.WebMessageReceived+=(sender,e)=>{if(!Policy.IsLocal(e.Source,port)||new Uri(e.Source).AbsolutePath!="/dashboard")return;string value;try{value=e.TryGetWebMessageAsString();}catch{return;}if(value=="window-reactivate")PresentInteractive(false);else if(value=="overlay-suppress-on")SuppressGame(true);else if(value=="overlay-suppress-off")SuppressGame(false);else if(value=="overlay-close")Close();else if(value=="overlay-toggle")ToggleOverlay();else if(value=="fullscreen")ToggleFullScreen();else if(value=="language:de"||value=="language:en"||value=="language:fr"){if(LanguageChanged!=null)LanguageChanged();RefreshLanguage();}};
     web.CoreWebView2.Navigate(address);
    }catch{if(!IsDisposed){System.Windows.Forms.MessageBox.Show(NativeText.T("Das Dashboard konnte nicht geöffnet werden."),"SCDDB");Close();}}};
    window.Deactivated+=delegate{if(options.Topmost)ApplyNativeStyles();};
@@ -71,19 +76,22 @@ namespace SCDDB {
   private void AddChromeButton(C.Grid chrome,string label,Action action){int column=chrome.ColumnDefinitions.Count;chrome.ColumnDefinitions.Add(new C.ColumnDefinition{Width=new W.GridLength(42)});var button=new C.Button{Content=label,Foreground=M.Brushes.White,Background=M.Brushes.Transparent,BorderThickness=new W.Thickness(0),Focusable=false};button.Click+=delegate{action();};C.Grid.SetColumn(button,column);chrome.Children.Add(button);}
   internal void Show(System.Windows.Forms.Form owner){Show();}
   internal bool ConfirmAdditionalWindow(){return W.MessageBox.Show(window,NativeText.T("Neues Dashboard-Fenster öffnen? Nein öffnet das vorhandene Fenster."),"SCDDB",W.MessageBoxButton.YesNo,W.MessageBoxImage.Question)==W.MessageBoxResult.Yes;}
-  internal void Show(){if(IsDisposed)return;window.ShowActivated=!options.ClickThrough;window.Show();ApplyVisibility();}
+  internal void Show(){if(IsDisposed)return;if(overlayWindow&&!positionedOnPrimary){var bounds=System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;window.Left=bounds.Left+Math.Max(0,(bounds.Width-window.Width)/2);window.Top=bounds.Top+Math.Max(0,(bounds.Height-window.Height)/2);positionedOnPrimary=true;}window.ShowActivated=!options.ClickThrough;window.Show();ApplyVisibility();}
   internal void PresentInteractive(){PresentInteractive(true);}
   private void PresentInteractive(bool notify){manuallyHidden=false;gameSuppressed=false;recoveryRequested=true;signature=null;RefreshAppearance();Show();if(window.WindowState==W.WindowState.Minimized)window.WindowState=W.WindowState.Normal;window.Activate();if(notify&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString("window-recover");}
   internal void ToggleOverlay(){manuallyHidden=!manuallyHidden;ApplyVisibility();}
-  private void ApplyVisibility(){if(IsDisposed)return;bool hidden=manuallyHidden||gameSuppressed;window.Opacity=hidden?0:1;window.ShowInTaskbar=!hidden;ApplyNativeStyles();}
+  private void ApplyVisibility(){if(IsDisposed)return;bool hidden=manuallyHidden||(options.ClickThrough&&!recoveryRequested&&(gameSuppressed||focusSuppressed));window.Opacity=hidden?0:1;window.ShowInTaskbar=!hidden;ApplyNativeStyles();}
   private void SuppressGame(bool value){gameSuppressed=value&&(options.Topmost||options.ClickThrough||options.TransparencyEnabled);ApplyVisibility();}
+  internal void SetGameFocus(bool active){bool next=overlayWindow&&!active&&!recoveryRequested;if(next==focusSuppressed)return;focusSuppressed=next;ApplyVisibility();}
   internal void Activate(){if(!options.ClickThrough)window.Activate();}
   internal void Close(){if(!IsDisposed)window.Close();}
   public void Dispose(){Close();timer.Dispose();}
-  internal void RefreshLanguage(){window.Title=NativeText.T("SCDDB Dashboard")+" #"+WindowKey.Substring(7);caption.Text=window.Title;}
+  internal void RefreshLanguage(){window.Title=overlayWindow?"SCDDB - Overlay":"SCDDB - Dashboard";caption.Text=window.Title;}
   private void RefreshAppearance(){try{
    var text=File.Exists(settingsFile)?DashboardAppearance.ReadText(settingsFile):"{}";if(text==signature)return;
-   var root=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(text);options=DashboardAppearance.ReadWindow(root,WindowKey);
+   var root=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(text);options=DashboardAppearance.ReadWindow(root,WindowKey);object savedWindows,savedPreference;var preferences=root!=null&&root.TryGetValue("dashboardWindowPreferences",out savedWindows)?savedWindows as Dictionary<string,object>:null;var serializer=new JavaScriptSerializer();string preferenceText=preferences!=null&&preferences.TryGetValue(WindowKey,out savedPreference)?serializer.Serialize(savedPreference):"";if(overlayWindow&&!overlayPreferenceInitialized){overlayPreferenceInitialized=true;overlayDefaultsPending=true;overlayPreferenceSignature=preferenceText;}else if(overlayWindow&&preferenceText!=overlayPreferenceSignature)overlayDefaultsPending=false;if(overlayWindow&&overlayDefaultsPending){options.Topmost=true;options.TransparencyEnabled=true;options.Transparency=55;options.ClickThrough=false;}
+   object overlayRaw;if(overlayWindow&&root!=null&&root.TryGetValue("overlayPresentation",out overlayRaw)){var control=overlayRaw as Dictionary<string,object>;object value;if(control!=null){if(control.TryGetValue("topmost",out value)&&value is bool)options.Topmost=(bool)value;if(control.TryGetValue("clickable",out value)&&value is bool)options.ClickThrough=!(bool)value;if(control.TryGetValue("fullscreen",out value)&&value is bool&&web.CoreWebView2!=null&&(bool)value!=fullScreen)ToggleFullScreen();}}
+   if(overlayWindow){options.TransparencyEnabled=true;options.Transparency=100;}
    if(recoveryRequested){if(!options.ClickThrough)recoveryRequested=false;options.ClickThrough=false;}
    object raw;var panel=DashboardAppearance.Panel(root!=null&&root.TryGetValue("globalTheme",out raw)?raw as string:null);
    // Alpha-zero pixels of layered windows pass input through even without
@@ -97,7 +105,7 @@ namespace SCDDB {
    if(wanted==null){manuallyHidden=false;gameSuppressed=false;}
    signature=text;ApplyVisibility();
   }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}}
-  private void ApplyNativeStyles(){var handle=new I.WindowInteropHelper(window).Handle;if(handle==IntPtr.Zero)return;long previous=GetWindowLongPtr(handle,-20).ToInt64(),style=previous&~(0x20L|0x08000000L);if(options.ClickThrough||manuallyHidden||gameSuppressed)style|=0x20L|0x08000000L;if(style!=previous)SetWindowLongPtr(handle,-20,new IntPtr(style));if(((previous&8)!=0)!=options.Topmost)SetWindowPos(handle,new IntPtr(options.Topmost?-1:-2),0,0,0,0,0x0013);}
+  private void ApplyNativeStyles(){var handle=new I.WindowInteropHelper(window).Handle;if(handle==IntPtr.Zero)return;long previous=GetWindowLongPtr(handle,-20).ToInt64(),style=previous&~(0x20L|0x08000000L);if(options.ClickThrough||manuallyHidden||(options.ClickThrough&&!recoveryRequested&&(gameSuppressed||focusSuppressed)))style|=0x20L|0x08000000L;if(style!=previous)SetWindowLongPtr(handle,-20,new IntPtr(style));if(((previous&8)!=0)!=options.Topmost)SetWindowPos(handle,new IntPtr(options.Topmost?-1:-2),0,0,0,0,0x0013);}
   private IntPtr Hook(IntPtr h,int message,IntPtr w,IntPtr l,ref bool handled){
    if(message==0x0084&&!options.ClickThrough&&!fullScreen&&window.WindowState==W.WindowState.Normal){long value=l.ToInt64();var point=window.PointFromScreen(new W.Point((short)(value&0xffff),(short)((value>>16)&0xffff)));bool left=point.X<6,right=point.X>window.ActualWidth-6,top=point.Y<6,bottom=point.Y>window.ActualHeight-6;int hit=top?(left?13:right?14:12):bottom?(left?16:right?17:15):left?10:right?11:0;if(hit!=0){handled=true;return new IntPtr(hit);}}
    return IntPtr.Zero;
@@ -111,7 +119,7 @@ namespace SCDDB {
   internal static DashboardAppearance From(Dictionary<string,object> values){var result=new DashboardAppearance();object raw;if(values==null)return result;if(values.TryGetValue("backgroundTransparency",out raw)&&raw is int)result.Transparency=Math.Max(0,Math.Min(100,(int)raw));result.TransparencyEnabled=values.TryGetValue("transparencyEnabled",out raw)&&raw is bool?(bool)raw:result.Transparency>0;if(values.TryGetValue("topmost",out raw)&&raw is bool)result.Topmost=(bool)raw;if(values.TryGetValue("clickThrough",out raw)&&raw is bool)result.ClickThrough=(bool)raw;if(values.TryGetValue("hotkey",out raw)&&raw is string)result.Hotkey=(string)raw;return result;}
   internal static DashboardAppearance Read(Dictionary<string,object> root){object raw;return From(root!=null&&root.TryGetValue("dashboardAppearance",out raw)?raw as Dictionary<string,object>:null);}
   internal static DashboardAppearance ReadWindow(Dictionary<string,object> root,string key){object raw;var windows=root!=null&&root.TryGetValue("dashboardWindowPreferences",out raw)?raw as Dictionary<string,object>:null;if(windows!=null&&windows.TryGetValue(key,out raw))return From(raw as Dictionary<string,object>);var result=Read(root);result.Topmost=false;result.ClickThrough=false;return result;}
-  internal static Color Panel(string theme){switch(theme){case "drake":return ColorTranslator.FromHtml("#1A2119");case "aegis":return ColorTranslator.FromHtml("#171C23");case "anvil":return ColorTranslator.FromHtml("#18201A");case "origin":return ColorTranslator.FromHtml("#182027");case "misc":return ColorTranslator.FromHtml("#18232A");case "crusader":return ColorTranslator.FromHtml("#11213B");case "argo":return ColorTranslator.FromHtml("#201B18");case "uee":return ColorTranslator.FromHtml("#101C35");case "ninetails":return ColorTranslator.FromHtml("#201329");default:return ColorTranslator.FromHtml("#081920");}}
+  internal static Color Panel(string theme){switch(theme){case "day":return ColorTranslator.FromHtml("#F4F9FC");case "night":return ColorTranslator.FromHtml("#060A0E");case "accessible":return ColorTranslator.FromHtml("#111B28");case "rsi":return ColorTranslator.FromHtml("#081920");case "drake":return ColorTranslator.FromHtml("#1A2119");case "aegis":return ColorTranslator.FromHtml("#171C23");case "anvil":return ColorTranslator.FromHtml("#18201A");case "origin":return ColorTranslator.FromHtml("#182027");case "misc":return ColorTranslator.FromHtml("#18232A");case "crusader":return ColorTranslator.FromHtml("#11213B");case "argo":return ColorTranslator.FromHtml("#201B18");case "uee":return ColorTranslator.FromHtml("#101C35");case "ninetails":return ColorTranslator.FromHtml("#201329");default:return ColorTranslator.FromHtml("#061312");}}
  }
  // One message-only HWND owns each shortcut once, shared by matching windows.
  // This remains available while the game has focus and while an overlay is hidden.

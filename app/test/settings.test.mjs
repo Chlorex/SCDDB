@@ -32,3 +32,8 @@ test('invalid configurations fail atomically and invalid saved files are preserv
  assert.deepEqual(s.snapshot(),original);assert.throws(()=>s.apply({op:'language',language:'xx'}));assert.throws(()=>s.apply({op:'stop'}));assert.throws(()=>s.apply({op:'profile',id:'constructor',...options()}),/profile/);
  fs.writeFileSync(s.file,'{"version":1,"broken":true}');const recovered=new SettingsStore(dir);assert.equal(recovered.value.language,'de');assert.ok(fs.readdirSync(dir).some(f=>f.startsWith('display-settings.json.invalid-')));
 });
+test('unsupported saved SDK fields remove only affected profiles and tiles after making a backup',t=>{
+ const {dir,store:s}=store(t);s.apply({op:'tile-add',profile:options('actor.vitals.heartRate')});s.apply({op:'tile-add',profile:options('vehicle.state.flight.instruments.speed')});
+ const saved=JSON.parse(fs.readFileSync(s.file,'utf8')),first=saved.dashboards[0].tiles[0],original=fs.readFileSync(s.file,'utf8');saved.profiles[first.source].field='sdk.removed.field';fs.writeFileSync(s.file,JSON.stringify(saved,null,2));
+ const damaged=fs.readFileSync(s.file,'utf8');const repaired=new SettingsStore(dir);assert.equal(fs.readFileSync(s.file+'.pre-sdk-fields-backup','utf8'),damaged);assert.equal(repaired.value.dashboards[0].tiles.length,1);assert.equal(repaired.value.profiles[first.source],undefined);assert.equal(repaired.snapshot().loadWarnings[0].key,'settings.removed-profiles');assert.equal(new SettingsStore(dir).value.dashboards[0].tiles.length,1);
+});

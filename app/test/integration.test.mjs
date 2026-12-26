@@ -1,3 +1,4 @@
+import {version} from '../version.mjs';
 import { resolveSdkDirectory } from '../sdk-path.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,7 +60,7 @@ test('real gRPC serialization, auth, SSE, missing values, demo and shutdown', { 
     assert.equal(Buffer.from(await asset.arrayBuffer()).subarray(0,4).toString('hex'),signature);
   }
   assert.equal((await fetch(base+'/branding/private.json')).status,404);
-  const catalog=await fetch(base+'/catalog').then(r=>r.json());assert.equal(catalog.fields.length,210);assert.equal(catalog.version,'0.8.5-beta');
+  const catalog=await fetch(base+'/catalog').then(r=>r.json());assert.equal(catalog.fields.length,210);assert.equal(catalog.version,version);
   assert.ok(catalog.categories.some(c=>c.id==='contracts'));
   assert.equal((await fetch(base+'/dashboard')).status,200);
   assert.equal((await fetch(base+'/window-options.js')).status,200);
@@ -110,6 +111,15 @@ test('real gRPC serialization, auth, SSE, missing values, demo and shutdown', { 
   frame.header.sequence = '2'; frame.vehicle.state.health = .8; stream.write(frame);
   await until(() => latest?.health != null); assert.ok(Math.abs(latest.health - .8) < .001);
   await until(() => latest?.health == null, 4000);
+  stream.emit('error',{code:grpc.status.UNAUTHENTICATED,details:'Rejected after connection'});
+  await until(()=>latest?.status.includes('abgelehnt'));
+  assert.deepEqual((await fetch(base+'/actions').then(r=>r.json())).actions,[],'rejected credentials clear previously loaded actions');
+  stream=null;await post('connect',{passphrase:'correct',remember:false});
+  await until(()=>stream);await until(()=>fetch(base+'/actions').then(r=>r.json()).then(v=>v.actions.length));
+  const disconnected=stream;stream=null;disconnected.emit('error',{code:grpc.status.UNAVAILABLE,details:'Connection lost'});
+  await until(()=>latest?.status.includes('Verbindung getrennt'));
+  assert.deepEqual((await fetch(base+'/actions').then(r=>r.json())).actions,[],'connection loss clears previously loaded actions');
+  await until(()=>stream);await until(()=>fetch(base+'/actions').then(r=>r.json()).then(v=>v.actions.length));
   stream = null;
   assert.equal((await post('connect', { passphrase: 'correct', remember: true })).status, 200);
   await until(() => stream);

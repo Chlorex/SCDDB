@@ -1,4 +1,4 @@
-import {situation as overlaySituation} from './public/overlay-policy.js';
+import {actorModes,situation as overlaySituation} from './public/overlay-policy.js';
 import { instrumentValues } from './catalog.mjs';
 const ratio = value => Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : null;
 export class TelemetryState {
@@ -14,11 +14,11 @@ export class TelemetryState {
     const now = this.clock();
     const sequence = frame.header?.sequence;
     if (sequence != null && sequence === this.sequence) return;
-    const sequenceReset = sequence != null && this.sequence != null && BigInt(sequence) < BigInt(this.sequence);
+    const sequenceReset = /^\d+$/.test(String(sequence)) && /^\d+$/.test(String(this.sequence)) && BigInt(sequence) < BigInt(this.sequence);
     this.sequence = sequence;
     const actor = frame.actor;
     const situation = actor?.state;
-    const contract=situation?.trackedContract;
+    const contract=situation?.trackedContract?{...situation.trackedContract}:null;
     if(contract){
       if(contract.revision!==this.revision){this.contract=null;this.revision=contract.revision;}
       if(contract.details)this.contract=contract.details;
@@ -39,7 +39,7 @@ export class TelemetryState {
     const fresh = playing && actor;
     const next = {
       sampleAt:now,historyEpoch:this.historyEpoch,
-      overlayContext:{menuOpen:frame.game?.menuOpen===true||frame.game?.state===1,situation:overlaySituation(frame),role:playing&&situation?.locomotion===3?({1:'pilot',2:'turret',3:'crew'}[situation?.crewRole]||null):null},
+      overlayContext:{modes:actorModes(frame),menuOpen:frame.game?.menuOpen===true||frame.game?.state===1,situation:overlaySituation(frame),role:playing&&situation?.locomotion===3?({1:'pilot',2:'turret',3:'crew'}[situation?.crewRole]||null):null},
       shields: fresh && vehicle?.shields ? ratio(vehicle.shields.level) : null,
       speed: fresh && vehicle?.flight?.instruments && Number.isFinite(vehicle.flight.instruments.speed)
         ? Math.max(0, vehicle.flight.instruments.speed) : null,
@@ -59,7 +59,7 @@ export class TelemetryState {
       }
     }
     if (!comparable) next.pulses = { shields: 0, health: 0 };
-    const displayFrame={...frame,events:now<this.eventUntil?this.lastEvents:frame.events};
+    const displayFrame={...frame,...(contract?{actor:{...actor,state:{...situation,trackedContract:contract}}}:{}),events:now<this.eventUntil?this.lastEvents:frame.events};
     next.values=instrumentValues(displayFrame,next);
     for(const [id,value] of Object.entries(next.values)){
       if(!/^(adaptive\.health|vehicle\.state\.health|vehicle\.state\.shields\.level|derived\.shield\.(front|back|left|right)|actor\.vitals\.health(?:\.current)?)$/.test(id))continue;

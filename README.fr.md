@@ -1,5 +1,35 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.6-008-Test
+
+Sélection automatique des onglets selon le déplacement, le rôle et le mode opérateur. Quatre distances en pixels indiquent les marges pendant le déplacement. Une brève perte de focus ne coupe plus la modification. Ouverture du navigateur, choix du thème et titres traduits corrigés.
+
+## 0.8.6-003
+
+Le tableau de bord s’ouvre dans la fenêtre principale SCDDB ; les vues navigateur restent possibles. Réglage/fermeture du tableau de bord uniquement en mode natif. La fermeture de la superposition utilise une commande séparée. Trois formes liées à la palette (anneau, double anneau, octogone radial), valeur centrale optionnelle et progression bidirectionnelle. Filtres favoris/récents supprimés. Fond transparent ; grille et tuiles masquées visibles uniquement en mode modifiable. Logos : logo_scddb.png en tête, logo_projekt1492.png de 64 × 64 px près du lien projet. Tests non exécutés ; aucune publication.
+
+## 0.8.6-002
+
+Le dialogue Régler la superposition applique immédiatement plein écran, premier plan, clics et verrouillage uniquement à la superposition. Cadres, couleurs et transparence des tuiles d’action sont aussi actualisés. Menus limités à ajout de tuile, grille, réglage/fermeture et onglets. Statistiques et âge masqués. Un avis rouge permet de saisir la phrase secrète pour la session. Nouveau logo Projekt 1492 de 180 × 180 px. Tests applicatifs et du bureau non exécutés.
+
+## 0.8.6-001
+
+Les sauvegardes restaurent l’onglet d’origine ou créent un onglet avec confirmation. Les identifiants et états OBS actuels sont conservés. Annuler/rétablir préserve les changements ultérieurs de titre, couleur, verrouillage et onglet. Âge basé sur la réception locale ; limite 1–2 secondes alignée sur le serveur. Graphiques conservés et liens OBS préservés après suppression de leur tuile.
+
+
+## Nouveautés de la version 0.8.6
+
+Le menu contextuel d’une tuile propose **Paramètres → Affichage et alertes** : texte compact, cadran, demi-cercle, barre verticale, courbe miniature et valeurs multiples. Le titre et la valeur ont des échelles indépendantes. Historique de 10 à 600 secondes ; seuils avec hystérésis et délai. Chaque tuile peut afficher l’âge des données et les valeurs manquantes.
+
+La barre du tableau de bord propose des modèles Mining, Salvage et Combat utilisant les champs existants, l’import/export d’onglets, les sauvegardes de disposition et annuler/rétablir. Sélection multiple par bouton ou Maj-clic : alignement, distribution et déplacement collectif par pas de grille. Les chevauchements sont refusés intégralement. Le mode tablette agrandit les poignées ; un appui long ouvre le menu.
+
+Favoris et éléments récents dans l’éditeur ; disponibilité des actions indiquée. Les tuiles OBS proposent recherche, groupes et tri par nom ou date de création. Les sources navigateur OBS restent une aide pratique pour les streamers et utilisent les mêmes affichages.
+
+**Démarrer/Arrêter l’enregistrement** sauvegarde votre télémétrie localement en JSON. **Charger un enregistrement** le rejoue dans le tableau de bord ; les actions du jeu sont désactivées pendant la lecture. Débit et âge de la dernière trame sont affichés. Aucun envoi de l’enregistrement.
+
+Limites : 20 étapes géométriques/tuiles par onglet jusqu’au redémarrage du service, 20 sauvegardes locales persistantes. Au plus deux échantillons par seconde ; arrêt automatique à 7 200 trames ou environ 20 Mio. Les modèles n’inventent aucun champ SDK. Alertes visuelles. Les essais en jeu, OBS prolongé et tablette réelle restent à faire.
+
+
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md)
 
 <img src="assets/scddb-logo.png" alt="Logo SCDDB" width="240">
@@ -140,3 +170,9 @@ Star Citizen® est une marque de Cloud Imperium Rights LLC. Les noms et désigna
 - Curseur Tout / Capteurs / Actions sous les catégories. Catégories et éléments filtrés ensemble ; ancienne case des actions seules supprimée. Capteurs avec actions compatibles facultatives ; actions seules sélectionnables directement.
 - Style juste sous le titre : automatique / manuel. Fabricants et couleurs personnalisées visibles uniquement en sélection manuelle. Les deux interrupteurs de cadre sur une ligne.
 - DE/EN/FR actualisés. Nouvelle arborescence et chemin SDK conservés ; réglages personnels sous %LOCALAPPDATA%\SCDDB.
+
+
+
+[0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
+
+[0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)

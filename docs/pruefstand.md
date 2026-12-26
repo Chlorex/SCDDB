@@ -1,7 +1,5 @@
-# Prüfstand 0.8.5-beta
+# 0.8.6-003
 
-41 automatisierte Anwendungstests prüfen unter anderem Einstellungen, Berechtigungen, Übersetzungen, Herstellerfarben, Rahmen, Volltextsuche und kombinierte Kategorie-/Sensor-/Aktorfilter. Der gRPC-Integrationstest prüft erfolgreiche mobiGlas-/Starmap-Aktionen, abgelehnte Aktionen ohne Sichtbarkeitsänderung und die Wiederherstellung per Einstellungs-API. Native Prüfungen kompilieren WinForms/WPF und prüfen Fenster-, Eingabe-, Navigations- und Hotkeyregeln.
-
-Oberflächentest mit separatem Profil und simuliertem gRPC-Server: „freq“ findet Herzfrequenz, der Aktorenfilter zeigt ausschließlich Aktionen, automatische Herstellerfarben verbergen die manuelle Auswahl. Eine mobiGlas-Aktorkachel wurde gespeichert. DE/EN/FR wurden geöffnet, die französische Suche findet ebenfalls die Herzfrequenz. Keine Browser-Konsolenfehler. Eine erfolgreiche externe mobiGlas-Aktion blendete das native Vordergrund-Overlay aus; „Overlay reaktivieren“ im Hauptfenster stellte Fenster und Menü wieder her. Ein normales Browser-Dashboard blieb dabei sichtbar. Der deutsche Mouseover-Hinweis entspricht der Vorgabe.
-
-Kein Live-Test in Star Citizen. Erfolgreich bestätigte externe Aktionen schalten die Overlay-Sichtbarkeit sitzungsbezogen um; das ist kein vom Spiel gemeldeter mobiGlas-/Starmap-Öffnungszustand. Ingame-Tastendrücke werden nicht erkannt. Das Tray-Menü ist eingebaut und kompiliert; sein Rechtsklick wurde nicht separat manuell geprüft.
+Keine Tests ausgeführt. Nur Kompilierung; Funktionsprüfung durch Chlorex offen.
+No tests run. Compilation only; manual validation remains open.
+Tests non exécutés. Compilation uniquement ; validation manuelle à effectuer.

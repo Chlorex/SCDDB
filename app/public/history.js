@@ -32,7 +32,7 @@ export class HistorySeries {
     const point = { at, value }, last = this.points.at(-1);
     if (last && Math.floor(last.at / 500) === Math.floor(at / 500)) this.points[this.points.length - 1] = point;
     else this.points.push(point);
-    this.points = this.points.filter(p => p.at >= at - 60000).slice(-122);
+    this.points = this.points.filter(p => p.at >= at - (this.duration||60000)).slice(-1202);
   }
   geometry(ratio = false) {
     if (!this.points.length) return null;
@@ -41,7 +41,7 @@ export class HistorySeries {
     if (ratio) { min = Math.min(0,min); max = Math.max(100,max); }
     else { const pad = Math.max((max-min)*.12,Math.abs(max)*.03,1); min -= pad; max += pad; }
     const end = this.points.at(-1).at;
-    const plotted = this.points.map(p => ({x:38+(p.at-(end-60000))/60000*358,y:30-(p.value-min)/(max-min)*26}));
+    const plotted = this.points.map(p => ({x:38+(p.at-(end-(this.duration||60000)))/(this.duration||60000)*358,y:30-(p.value-min)/(max-min)*26}));
     return { min,max,path:plotted.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+','+p.y.toFixed(2)).join(' '),tip:plotted.at(-1) };
   }
 }

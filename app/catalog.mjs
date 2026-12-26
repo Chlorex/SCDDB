@@ -1,5 +1,6 @@
+import {setStatusCatalog} from './public/status.js';
 import catalogData from './catalog.json' with { type: 'json' };
-export const catalog = catalogData;
+export const catalog = catalogData;setStatusCatalog(catalog);
 export const fieldById = new Map(catalog.fields.map(f => [f.id, f]));
 const clamp = n => Math.max(0, Math.min(1, n));
 export function readPath(value, parts) {
@@ -21,7 +22,7 @@ function extracted(f, frame) {
     case 'allPower': return ship?.power ? Object.values(ship.power).every(Boolean):undefined;
   }
 }
-function enumText(field,value){
+function buildEnumText(field,value){
   const entry=Object.entries(field.enumValues||{}).find(([,v])=>v===value);
   if(!entry)return `Unbekannt (${value})`;
   const keys=Object.keys(field.enumValues), tokens=keys.map(k=>k.split('_'));let common=0;
@@ -30,6 +31,8 @@ function enumText(field,value){
   const names={UNSPECIFIED:'Nicht angegeben',NOMINAL:'Normal',OFF:'Aus',OPENED:'Geöffnet',CLOSED:'Geschlossen',LOCKED:'Verriegelt',UNLOCKED:'Entriegelt',ON:'An',ON_FOOT:'Zu Fuß',SEATED:'Sitzend',PILOT:'Pilot',GUNNER:'Bordschütze',CREW:'Besatzung',FRONT_END:'Hauptmenü',LOADING:'Lädt',IN_GAME:'Im Spiel',TRAVELING:'Unterwegs',IDLE:'Bereit',ALIGNING:'Ausrichten',COOLDOWN:'Abkühlen',MINING:'Mining',SALVAGE:'Salvage',SPACESHIP:'Raumschiff'};
   return names[key.replaceAll(' ','_')]||key.toLowerCase().replace(/^./, c=>c.toUpperCase());
 }
+const enumLabels=new Map(catalog.fields.filter(f=>f.enumValues).map(f=>[f.id,new Map(Object.values(f.enumValues).map(v=>[v,buildEnumText(f,v)]))]));
+function enumText(field,value){return enumLabels.get(field.id)?.get(value)??`Unbekannt (${value})`;}
 export function formatValue(field, raw) {
   if(raw==null||(typeof raw==='string'&&!raw.trim()))return null;
   if(Array.isArray(raw)){

@@ -1,0 +1,4 @@
+export class SampleClock{constructor(){this.samples=new Map();}age(data,now=performance.now()){if(!Number.isFinite(data?.sampleAt))return null;const key=String(data.historyEpoch??'')+':'+data.sampleAt;if(!this.samples.has(key)){this.samples.set(key,now);if(this.samples.size>256)this.samples.delete(this.samples.keys().next().value);}return Math.max(0,(now-this.samples.get(key))/1000);}}
+const clock=new SampleClock();export const sampleAge=data=>clock.age(data);
+export function touchDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+export class TrafficWindow{constructor(){this.samples=[];}push(bytes,now=performance.now()){this.samples.push({bytes,at:now});this.trim(now);}trim(now){this.samples=this.samples.filter(s=>now-s.at<5000);}stats(now=performance.now()){this.trim(now);return {hz:this.samples.length/5,kib:this.samples.reduce((n,s)=>n+s.bytes,0)/5120};}}

@@ -1,8 +1,120 @@
 # Changelog
 
+## 0.8.6-008-Test
+
+Automatic tab selection by movement, crew role and operator mode. Four pixel distances show the space to the grid edges while dragging. Editing survives brief focus loss. Fixed browser launch, theme selection and translated section headings.
+
 [Deutsch](CHANGELOG.md) · [English](CHANGELOG.en.md) · [Français](CHANGELOG.fr.md)
 
 ## Unreleased
+
+### 0.8.6-003 · local
+
+The dashboard opens as a view inside the SCDDB main window; browser views remain available. Adjust/Close dashboard are native-only. Closing the overlay uses a separate command and never closes the dashboard. Three palette-based shapes (ring, double ring, radial octagon) offer optional centered readings with bidirectional edge buildup. Removed favourites/recent filters. Overlay background is transparent; grid and hidden tiles appear only while editable. Clickable is renamed Editable. Main logo: logo_scddb.png; project-link logo: logo_projekt1492.png at 64 × 64 px. Tests not run; no publication.
+
+
+### 0.8.6-002 · local
+
+Source relocation: the active source tree is now `Quellcode/`; SDK fallback, current deployment script and backup entry points updated. No version change or publication.
+
+The dashboard’s Adjust overlay dialog applies fullscreen, always-on-top, clickability and locking immediately to the overlay only. Tile frames, colors and transparency update for action tiles too. Overlay menus are reduced to add tile, grid, adjust/close overlay and tabs. Traffic statistics and data-age labels are removed. A red connection/passphrase notice opens passphrase entry; it applies for the current session. New 180 × 180 px Projekt 1492 logo on the main page. Application and desktop tests were not run.
+
+
+### 0.8.6-001 · local
+
+- Backups restore to their original tab or a new tab, with target confirmation; source IDs and current OBS flags are preserved and occupied/locked data protected. Undo/redo changes only affected geometry/tiles, retaining later metadata. Load warnings are transient and invalid files report their backup name. Data age uses local receipt time (1–2 seconds); unrelated settings preserve charts and warnings. Fixed touch tolerance/click suppression, stable OBS groups, translated multi-readings and rendering/rolling traffic metrics. Deleting a tile retains saved OBS links.
+
+
+### 0.8.6 · local
+
+Open a tile’s context menu and choose **Settings → Display and warnings** for compact text, dial, semicircle, vertical bar, sparkline and multiple readings. Title and value scale independently. History spans 10–600 seconds; warning thresholds use hysteresis and cooldown. Each tile can show data age and missing values.
+
+The dashboard toolbar provides Mining, Salvage and Combat templates using existing catalogue fields, tab import/export, layout backups and undo/redo. Multiple selection via the button or Shift-click supports alignment, distribution and shared grid steps. Overlapping changes are rejected atomically. Tablet mode enlarges handles; a long touch opens the tile menu.
+
+Favourites and recently used items are available in the tile editor. Actions show their availability. OBS Tiles supports searching, grouping and sorting by name or creation time. OBS browser sources remain a practical helper for streamers and use the same tile displays.
+
+**Start/Stop recording** saves your telemetry locally as JSON. **Load recording** replays it in the current dashboard; game actions are disabled during playback. The toolbar shows data rate and age of the last frame. Recordings are not uploaded.
+
+Limits: undo/redo retains 20 geometry/tile steps per tab until service restart; up to 20 layout backups persist locally. Recording samples at most twice per second and stops automatically at 7,200 frames or roughly 20 MiB. Templates never invent unavailable SDK fields. Warnings are visual. Live-game, sustained OBS-load and real-tablet tests are still pending.
+
+
+
+### 0.8.5.7-005 · local
+
+- Deleting an OBS link requires confirmation. Overlay inherits theme and language without separate selectors. Dashboard and overlay tab locks are stored independently. Removed the multiple-dashboard switch; one dashboard and one overlay remain available.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-004 · local
+
+- OBS previews share one stream instead of occupying HTTP connections per iframe. Navigation handlers attach before loading. Shutdown hides and stops the web view before stopping the service.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-003 · local
+
+- Repaired OBS buttons and WebView2 navigation; hardened reconnect/shutdown, update bodies, sequences and grid capacity. Cached/optimized QR codes, layout signatures, color wheel and enum labels; improved demo, auto-save, passphrase and action feedback.
+- Tests: non exécutés / not run / nicht ausgeführt. GitHub: keine Veröffentlichung.
+
+
+### 0.8.5.7-002 · local
+
+- Three separate window roles: SCDDB including OBS tiles, Dashboard and Overlay. Dashboard and overlay windows are reused. The OBS stylesheet is served; editing uses a direct link and deletion uses the shared authenticated SettingsClient with one retry on 403. Compiled locally; no tests or publication.
+
+### 0.8.5.7 · local
+
+- The OBS Dashboard is now called OBS Tiles. Back and Open Dashboard are direct navigation links; the old route remains available as an alias.
+- Overlay mode and Close Overlay are visible in the regular dashboard too. Overlay windows start in edit mode with the menu visible.
+- Window options now include a grid-dot switch. Dots are always hidden in active overlay mode and follow the window setting in edit mode.
+- The three main SCDDB buttons now share one button style. Overlay settings, including grid dots, remain available from the dashboard.
+- Windows app compiled and installed locally; source ZIP and documentation updated. Tests were not run; nothing was published to GitHub.
+
+### 0.8.5.6 · local
+
+- OBS Dashboard lists saved browser sources with preview, sensor/action, creation and last-opened times, plus copy, edit and delete actions.
+- The tile editor opens beside an existing tile. Changes preview immediately and Cancel restores the state from when the editor opened.
+- Connection details report sensor, action and debug availability with a help dialog. The dashboard overlay opens as a separate window on the primary display and switches between active and edit modes.
+- Compiled locally and created a source ZIP. Tests were not run; measurement with seven or more OBS sources remains open.
+
+### 0.8.5.5 · local
+
+- Invalid request URLs now return HTTP 400. Request bodies are buffered up to 64 KiB and decoded once as UTF-8. No telemetry snapshot is built when there are no SSE clients.
+- After SDK field changes, only affected profiles, defaults and tiles are removed. `display-settings.json.pre-sdk-fields-backup` is created first, and the UI reports the cleanup.
+- Server instance IDs resolve lower revisions after a rebuilt settings file. Hit pulses use `data.sampleAt`; dashboard instruments are configured only at creation or when their profile changes, and offline tiles do not rebuild their DOM each frame.
+- Typing in the instrument search no longer saves profiles; deliberate selection and OBS-link copying still save. Tab messages dismiss automatically; copying reports whether the address is local or from the current device and closes the menu.
+- Search now consistently starts at two characters in the designer and tile editor. Unavailable actions are disabled; deleted OBS sources show a brief notice. Window options, OBS colors and reactivation use clearer labels. Fullscreen briefly explains mouse and touch menu access.
+- Native language refresh runs only after a change. Seven-or-more OBS-source SSE behaviour was not measured as requested; regression tests were added but not run. Compiled locally, not published.
+
+### 0.8.5.4 · local
+
+- Overlay windows only remember the selection revision in their first stream frame. Only later selections are applied. Normal windows send no periodic presence; unregistering occurs when leaving overlay mode and still on pagehide.
+- Presence retains its nine-second lifetime and 128-window limit. A one-shot expiry timer and scheduled notifications update all stream clients on registration, unregistering, reset and expiry. No presence timer remains without entries.
+- Unknown old status-alias keys are cleaned during loading and profile updates; newly submitted aliases remain strictly validated. Missing readings, including lists, are safe. Immutable status options are cached by field ID and cleared for a new catalogue.
+- Catalogue finding: DOOR_OPEN_STATE_OPENED = 1, DOOR_OPEN_STATE_CLOSED = 2. Open and Close for value 1 remain correct.
+- Fractional digits stay visible; percentages show at least one decimal, such as 10.0%. Integer counts stay integral. Added behavioural status, alias, presence, selection revision and formatting tests, not run as requested.
+- Removed the outdated local 0.8.5.2 guide and cleaned references. Optional whole-project formatting was not performed. Local compilation only, no publication.
+
+## 0.8.5.3
+
+- Tiles float over other tiles while moving. Invalid drop positions are marked; releasing there returns the tile to its original position. Grid snapping, docking and overlap validation on save remain enabled.
+- Tab menu: Activate in overlay selects the tab in open overlay windows without changing the controlling dashboard. Disabled without a registered overlay. Windows send heartbeats; closed or interrupted sessions expire within nine seconds. With automatic selection enabled, manual selection lasts until the next role/situation change.
+- Contextual DE/EN/FR state labels for lights, power, doors, locks, landing gear, boost, weapon readiness and atmosphere. Custom per-tile state aliases are edited in the right-click menu and also apply to that tile’s OBS source. Empty aliases restore default labels.
+- Action buttons describe the next action using available status, such as Open/Close or Switch on/off. Unknown status uses Toggle. Action-only tiles retain their name with the command appended.
+- Version 0.8.5.3. No tests run; local compilation only, no publication.
+
+## 0.8.5.2
+
+- Validation: corrected an outdated RSI fallback expectation in the colour test. All 53 application tests and native checks passed, as did the compiled EXE gRPC integration test and standalone startup without an external SDK.
+
+- Additional 0.8.5.2 changes: Projekt 1492 in turquoise/green with a dark background and orange pulse is the default for new settings; existing colour selections are preserved. Design choices use buttons. Edit tile titles through Right-click → Change title in a small dialog.
+- The open editor rebuilds action lists only when they change, preserving search, category and selection. Separate origin/tab reset markers ensure each tab clears its session and reloads once without deleting newly saved local values or losing the admin token.
+- app/package.json is the single application version source for the web view, server, catalogue, SEA build and generated C# version file. Shared SettingsClient 403 retry; a reset counter prevents deleted passphrases being saved or connected after asynchronous decryption. Four-part versions remain supported; the published 0.8.5-beta is unchanged. Tests updated but not run; compiled locally only.
+
+- Tile selection: All / Sensors / Actions buttons with filtered entry counts. Game actions reload periodically, including in an open dialog. Changing type resets the category; action search includes related sensor names and descriptions. Known sensor actions can be prepared offline; triggering still requires game permission.
+- New 05 / Reset section with confirmation: remove settings, dashboards, sources, colours, saved passphrases and configuration backups; disable network access. Native browser data is cleared; other browser views reset on their next connection. Program files and project archives are preserved.
+- Version 0.8.5.2 without the beta suffix. Local build only; no tests run and nothing published on GitHub.
+
+- Fixes: tolerance for flush tile edges and legacy grid migration (1–10 columns); compatible sensor actions survive the Sensors filter. Settings, actions and dashboard launch renew expired UI tokens on HTTP 403 with exactly one retry. Disconnections clear the action list; successful native dashboard navigation rechecks hotkey registration.
 
 ## 0.8.5-beta
 

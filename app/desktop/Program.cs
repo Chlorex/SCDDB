@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -17,12 +18,12 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("SCDDB")]
 [assembly: AssemblyProduct("SCDDB")]
 [assembly: AssemblyCompany("www.Projekt1492.de")]
-[assembly: AssemblyVersion("0.8.5.0")]
-[assembly: AssemblyFileVersion("0.8.5.0")]
+[assembly: AssemblyVersion(SCDDB.BuildVersion.Windows)]
+[assembly: AssemblyFileVersion(SCDDB.BuildVersion.Windows)]
 
 namespace SCDDB {
     internal static class Policy {
-        internal const string Version = "0.8.5-beta";
+        internal const string Version = BuildVersion.Value;
         internal const string Donation = "https://www.paypal.com/donate/?hosted_button_id=UEJWNQLDVGCX2";
         internal static bool IsLocal(string value, int port) {
             Uri u;
@@ -52,12 +53,15 @@ namespace SCDDB {
             var identity = WindowsIdentity.GetCurrent().User.Value + "." + port;
             var suffix = "SCDDB.Desktop." + identity;
             var dashboardOnly=Array.IndexOf(args,"--dashboard")>=0;
+            var overlayOnly=Array.IndexOf(args,"--overlay")>=0;var closeOverlayOnly=Array.IndexOf(args,"--close-overlay")>=0;
             bool created;
             using (var mutex = new Mutex(true, "Local\\" + suffix, out created))
             using (var open = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + suffix + ".Open"))
-            using (var dashboard = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + suffix + ".Dashboard")) {
-                if (!created) { if(dashboardOnly)dashboard.Set();else open.Set(); return 0; }
-                try { using (var window = new MainWindow(port, open,dashboard,dashboardOnly)) Application.Run(window); }
+            using (var dashboard = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + suffix + ".Dashboard"))
+            using (var overlay = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\" + suffix + ".Overlay")) {
+                if (!created) { if(closeOverlayOnly){using(var closeOverlay=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\"+suffix+".CloseOverlay"))closeOverlay.Set();return 0;}if(overlayOnly)overlay.Set();else if(dashboardOnly)dashboard.Set();else open.Set(); return 0; }
+                if(closeOverlayOnly){mutex.ReleaseMutex();return 0;}
+                try { using (var window = new MainWindow(port, open,dashboard,overlay,dashboardOnly,overlayOnly)) Application.Run(window); }
                 catch { MessageBox.Show(NativeText.T("SCDDB konnte nicht gestartet werden. Bitte das vollständige ZIP neu entpacken und erneut versuchen."), "SCDDB", MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
                 finally { mutex.ReleaseMutex(); }
             }
@@ -66,12 +70,18 @@ namespace SCDDB {
     }
 
     internal sealed class MainWindow : Form {
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
         private readonly int port;
         private readonly EventWaitHandle reopen;
         private readonly EventWaitHandle dashboardSignal;
+        private readonly EventWaitHandle overlaySignal;
         private readonly bool dashboardOnly;
         private bool pendingDashboard;
+        private bool pendingOverlay;
+        private bool resetInProgress;
         private DashboardWindow dashboardWindow;
+        private DashboardWindow overlayDashboardWindow;
         private readonly System.Collections.Generic.List<DashboardWindow> dashboardWindows=new System.Collections.Generic.List<DashboardWindow>();
         private readonly string origin;
         private readonly string dataDir;
@@ -82,15 +92,21 @@ namespace SCDDB {
         private readonly System.Windows.Forms.Timer monitor;
         private RegisteredWaitHandle registration;
         private RegisteredWaitHandle dashboardRegistration;
+        private RegisteredWaitHandle overlayRegistration;
         private WebView2 web;
         private Process child;
         private string sessionUrl;
         private bool ready, exiting, promptOpen, initialized, checking;
         private int failures;
+        private EventWaitHandle closeOverlaySignal;private RegisteredWaitHandle closeOverlayRegistration;
+        private bool mainFullscreen;private Rectangle mainBounds;private FormWindowState mainState;
+        [DllImport("user32.dll",EntryPoint="GetWindowLongW")]private static extern int MainGetStyle(IntPtr h,int index);
+        [DllImport("user32.dll",EntryPoint="SetWindowLongW")]private static extern int MainSetStyle(IntPtr h,int index,int value);
 
-        internal MainWindow(int value, EventWaitHandle signal,EventWaitHandle dashboardEvent,bool startDashboard) {
+
+        internal MainWindow(int value, EventWaitHandle signal,EventWaitHandle dashboardEvent,EventWaitHandle overlayEvent,bool startDashboard,bool startOverlay) {
             port=value; reopen=signal; origin="http://127.0.0.1:"+port;
-            dashboardSignal=dashboardEvent;dashboardOnly=startDashboard;pendingDashboard=startDashboard;
+            dashboardSignal=dashboardEvent;overlaySignal=overlayEvent;closeOverlaySignal=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\SCDDB.Desktop."+WindowsIdentity.GetCurrent().User.Value+"."+port+".CloseOverlay");dashboardOnly=startDashboard;pendingDashboard=startDashboard;pendingOverlay=startOverlay;
             dataDir=Environment.GetEnvironmentVariable("SCDDB_DATA") ?? Environment.GetEnvironmentVariable("CITIZEN_HUD_DATA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SCDDB");
             Directory.CreateDirectory(dataDir);
             NativeText.Refresh(dataDir);
@@ -102,8 +118,8 @@ namespace SCDDB {
             menu=new ContextMenuStrip();
             menu.Items.Add(NativeText.T("Öffnen"),null,delegate { ShowMain(); });
             menu.Items.Add(NativeText.T("Dashboard"),null,delegate { OpenDashboard(); });
-            var reactivate=menu.Items.Add(NativeText.T("Overlay reaktivieren"),null,async delegate { await ReactivateOverlay(); });
-            reactivate.ToolTipText=NativeText.T("Mit diesem Button wird das Menü des Vollbild-Overlay wieder bedienbar");
+            var reactivate=menu.Items.Add(NativeText.T("Fensteranzeige reaktivieren"),null,async delegate { await ReactivateOverlay(); });
+            reactivate.ToolTipText=NativeText.T("Mit diesem Button wird das Menü des Vollbild-Fenstermodus wieder bedienbar");
             menu.Items.Add(NativeText.T("Spenden"),null,delegate { OpenExternal(Policy.Donation); });
             menu.Items.Add(NativeText.T("Schließen"),null,async delegate { await ExitApplication(); });
             tray=new NotifyIcon { Icon=Icon, Text=NativeText.T("SCDDB · Telemetrie für OBS"), ContextMenuStrip=menu, Visible=true };
@@ -114,10 +130,13 @@ namespace SCDDB {
             HandleCreated+=delegate {
                 if(registration!=null)registration.Unregister(null);
                 if(dashboardRegistration!=null)dashboardRegistration.Unregister(null);
+                if(overlayRegistration!=null)overlayRegistration.Unregister(null);if(closeOverlayRegistration!=null)closeOverlayRegistration.Unregister(null);
                 registration=ThreadPool.RegisterWaitForSingleObject(reopen,delegate {
                     if(!IsDisposed && IsHandleCreated) try { BeginInvoke((Action)ShowMain); } catch(InvalidOperationException) { }
                 },null,Timeout.Infinite,false);
                 dashboardRegistration=ThreadPool.RegisterWaitForSingleObject(dashboardSignal,delegate {if(!IsDisposed&&IsHandleCreated)try{BeginInvoke((Action)OpenDashboard);}catch(InvalidOperationException){}},null,Timeout.Infinite,false);
+                overlayRegistration=ThreadPool.RegisterWaitForSingleObject(overlaySignal,delegate {if(!IsDisposed&&IsHandleCreated)try{BeginInvoke((Action)OpenOverlayDashboard);}catch(InvalidOperationException){}},null,Timeout.Infinite,false);
+                closeOverlayRegistration=ThreadPool.RegisterWaitForSingleObject(closeOverlaySignal,delegate {if(!IsDisposed&&IsHandleCreated)try{BeginInvoke((Action)delegate{if(overlayDashboardWindow!=null&&!overlayDashboardWindow.IsDisposed)overlayDashboardWindow.Close();});}catch(InvalidOperationException){}},null,Timeout.Infinite,false);
             };
         }
 
@@ -133,24 +152,31 @@ namespace SCDDB {
                 await web.EnsureCoreWebView2Async(environment);
                 if(exiting)return;
                 web.CoreWebView2.Settings.AreDevToolsEnabled=false;
+                web.CoreWebView2.Settings.AreDefaultScriptDialogsEnabled=true;
                 web.CoreWebView2.Settings.AreDefaultContextMenusEnabled=false;
                 web.CoreWebView2.Settings.IsStatusBarEnabled=false;
                 web.CoreWebView2.Settings.IsWebMessageEnabled=true;
                 web.CoreWebView2.NavigationStarting+=delegate(object sender,CoreWebView2NavigationStartingEventArgs e) {
                     if(e.Uri=="about:blank")return;
+                    if(Policy.IsLocal(e.Uri,port)&&new Uri(e.Uri).AbsolutePath=="/dashboard"&&!new Uri(e.Uri).Query.Contains("embedded=1")){e.Cancel=true;OpenDashboard();return;}
                     if(!Policy.IsLocal(e.Uri,port)){ e.Cancel=true; if(e.IsUserInitiated)OpenExternal(e.Uri); }
                 };
                 web.CoreWebView2.NewWindowRequested+=delegate(object sender,CoreWebView2NewWindowRequestedEventArgs e) {
                     e.Handled=true; if(e.IsUserInitiated) OpenExternal(e.Uri);
                 };
                 web.CoreWebView2.WebMessageReceived+=async delegate(object sender,CoreWebView2WebMessageReceivedEventArgs e) {
-                    if(!Policy.IsLocal(e.Source,port) || new Uri(e.Source).AbsolutePath!="/")return;
+                    if(!Policy.IsLocal(e.Source,port) || (new Uri(e.Source).AbsolutePath!="/"&&new Uri(e.Source).AbsolutePath!="/obs-kacheln"&&new Uri(e.Source).AbsolutePath!="/obs-dashboard"&&new Uri(e.Source).AbsolutePath!="/dashboard"))return;
                     string message; try { message=e.TryGetWebMessageAsString(); } catch { return; }
-                    if(message=="donate")OpenExternal(Policy.Donation);
+                    if(message=="dashboard-close"){web.CoreWebView2.Navigate(origin+"/");return;}
+                    if(message=="dashboard-appearance"){ApplyDashboardPresentation();return;}
+                    if(message=="main-open"){web.CoreWebView2.Navigate(origin+"/");ShowMain();}
+                    else if(message=="donate")OpenExternal(Policy.Donation);
                     else if(message=="quit")await ExitApplication();
+                    else if(message=="factory-reset")await FactoryReset();
                     else if(message=="dashboard-browser")try{Process.Start(new ProcessStartInfo(origin+"/dashboard"){UseShellExecute=true});}catch{MessageBox.Show(this,NativeText.T("Der Standardbrowser konnte nicht geöffnet werden."),"SCDDB");}
                     else if(message=="language:de"||message=="language:en"||message=="language:fr")UpdateNativeLanguage();
                 };
+                web.CoreWebView2.NavigationCompleted+=delegate{ApplyDashboardPresentation();};
                 web.CoreWebView2.WindowCloseRequested+=delegate { Close(); };
                 sessionUrl=await GetSession();
                 if(exiting)return;
@@ -166,7 +192,7 @@ namespace SCDDB {
                 if(exiting)return;
                 if(sessionUrl==null)throw new IOException("Telemetriedienst antwortet nicht");
                 ready=true; loading.Visible=false; web.CoreWebView2.Navigate(sessionUrl); monitor.Start();
-                if(pendingDashboard){OpenDashboard();if(dashboardOnly){Hide();ShowInTaskbar=false;}}return;
+                if(pendingDashboard){OpenDashboard();}if(pendingOverlay){OpenOverlayDashboard();Hide();ShowInTaskbar=false;}return;
             } catch(WebView2RuntimeNotFoundException) {
                 MessageBox.Show(this,NativeText.T("Microsoft Edge WebView2 Runtime fehlt. Bitte die Runtime von https://developer.microsoft.com/microsoft-edge/webview2/ installieren und SCDDB erneut starten."),NativeText.T("SCDDB – WebView2 erforderlich"),MessageBoxButtons.OK,MessageBoxIcon.Information);
             } catch {
@@ -185,13 +211,12 @@ namespace SCDDB {
             } catch { return null; }
         }
 
-        private void OpenDashboard(){
-            if(exiting)return;if(!ready){pendingDashboard=true;return;}pendingDashboard=false;dashboardWindows.RemoveAll(w=>w.IsDisposed);if(dashboardWindow==null||dashboardWindow.IsDisposed)dashboardWindow=dashboardWindows.Count>0?dashboardWindows[0]:null;
-            if(dashboardWindow!=null&&!dashboardWindow.IsDisposed){bool multiple=false;try{var settings=new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(DashboardAppearance.ReadText(Path.Combine(dataDir,"display-settings.json")));multiple=settings.ContainsKey("multiDashboard")&&(bool)settings["multiDashboard"];}catch{}if(multiple&&dashboardWindow.ConfirmAdditionalWindow()){var extra=CreateDashboardWindow();extra.LanguageChanged+=UpdateNativeLanguage;dashboardWindows.Add(extra);extra.Show(this);return;}dashboardWindow.PresentInteractive();return;}
-            dashboardWindow=CreateDashboardWindow();dashboardWindow.LanguageChanged+=UpdateNativeLanguage;dashboardWindows.Add(dashboardWindow);dashboardWindow.Show(this);
-        }
+        private void OpenDashboard(){if(exiting)return;if(!ready){pendingDashboard=true;return;}pendingDashboard=false;ShowMain();web.CoreWebView2.Navigate(origin+"/dashboard?embedded=1&window=window-32");}
+        private void ApplyDashboardPresentation(){if(web==null||web.CoreWebView2==null)return;bool active=web.Source!=null&&web.Source.AbsolutePath=="/dashboard",fullscreen=false,topmost=false,clickable=true;try{var root=new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>(DashboardAppearance.ReadText(Path.Combine(dataDir,"display-settings.json")));object raw;var control=active&&root.TryGetValue("dashboardPresentation",out raw)?raw as System.Collections.Generic.Dictionary<string,object>:null;if(control!=null){if(control.TryGetValue("fullscreen",out raw)&&raw is bool)fullscreen=(bool)raw;if(control.TryGetValue("topmost",out raw)&&raw is bool)topmost=(bool)raw;if(control.TryGetValue("clickable",out raw)&&raw is bool)clickable=(bool)raw;}}catch{}Text=active?"SCDDB - Dashboard":"SCDDB";if(TopMost!=topmost)TopMost=topmost;if(fullscreen!=mainFullscreen){if(fullscreen){mainBounds=Bounds;mainState=WindowState;WindowState=FormWindowState.Normal;FormBorderStyle=FormBorderStyle.None;Bounds=Screen.FromControl(this).Bounds;}else{FormBorderStyle=FormBorderStyle.Sizable;WindowState=FormWindowState.Normal;Bounds=mainBounds;WindowState=mainState;}mainFullscreen=fullscreen;web.CoreWebView2.PostWebMessageAsString(fullscreen?"fullscreen-on":"fullscreen-off");}double opacity=clickable?1:.999;if(Opacity!=opacity)Opacity=opacity;int style=MainGetStyle(Handle,-20);int updated=clickable?style&~0x20:style|0x20;if(updated!=style)MainSetStyle(Handle,-20,updated);}
 
-        private DashboardWindow CreateDashboardWindow(){int index=1;while(dashboardWindows.Exists(w=>!w.IsDisposed&&w.WindowKey=="window-"+index))index++;if(index>32)throw new InvalidOperationException("Too many dashboard windows");return new DashboardWindow(origin+"/dashboard",port,web.CoreWebView2.Environment,Icon,"window-"+index);}
+        private void OpenOverlayDashboard(){if(exiting)return;if(!ready){pendingOverlay=true;return;}pendingOverlay=false;dashboardWindows.RemoveAll(w=>w.IsDisposed);if(overlayDashboardWindow!=null&&!overlayDashboardWindow.IsDisposed){overlayDashboardWindow.PresentInteractive();return;}overlayDashboardWindow=CreateDashboardWindow(true);overlayDashboardWindow.LanguageChanged+=UpdateNativeLanguage;dashboardWindows.Add(overlayDashboardWindow);overlayDashboardWindow.Show(this);}
+
+        private DashboardWindow CreateDashboardWindow(bool overlay=false){int index=1;while(dashboardWindows.Exists(w=>!w.IsDisposed&&w.WindowKey=="window-"+index))index++;if(index>32)throw new InvalidOperationException("Too many dashboard windows");return new DashboardWindow(origin+"/dashboard",port,web.CoreWebView2.Environment,Icon,"window-"+index,overlay);}
 
         private async Task ReactivateOverlay(){
             if(exiting)return;
@@ -210,7 +235,7 @@ namespace SCDDB {
             var existing=dashboardWindows.FindAll(w=>!w.IsDisposed);if(existing.Count==0){OpenDashboard();return;}foreach(var dashboard in existing)dashboard.PresentInteractive();
         }
 
-        private void UpdateNativeLanguage(){NativeText.Refresh(dataDir);menu.Items[0].Text=NativeText.T("Öffnen");menu.Items[1].Text=NativeText.T("Dashboard");menu.Items[2].Text=NativeText.T("Overlay reaktivieren");menu.Items[2].ToolTipText=NativeText.T("Mit diesem Button wird das Menü des Vollbild-Overlay wieder bedienbar");menu.Items[3].Text=NativeText.T("Spenden");menu.Items[4].Text=NativeText.T("Schließen");tray.Text=NativeText.T("SCDDB · Telemetrie für OBS");if(dashboardWindow!=null&&!dashboardWindow.IsDisposed)dashboardWindow.RefreshLanguage();}
+        private void UpdateNativeLanguage(){if(!NativeText.Refresh(dataDir))return;menu.Items[0].Text=NativeText.T("Öffnen");menu.Items[1].Text=NativeText.T("Dashboard");menu.Items[2].Text=NativeText.T("Fensteranzeige reaktivieren");menu.Items[2].ToolTipText=NativeText.T("Mit diesem Button wird das Menü des Vollbild-Fenstermodus wieder bedienbar");menu.Items[3].Text=NativeText.T("Spenden");menu.Items[4].Text=NativeText.T("Schließen");tray.Text=NativeText.T("SCDDB · Telemetrie für OBS");if(dashboardWindow!=null&&!dashboardWindow.IsDisposed)dashboardWindow.RefreshLanguage();}
 
         private void ShowMain() {
             if(exiting)return;
@@ -242,7 +267,7 @@ namespace SCDDB {
         }
 
         private async Task MonitorBackend() {
-            if(checking || exiting || !ready)return;
+            if(checking || exiting || !ready)return;ApplyDashboardPresentation();UpdateOverlayFocus();
             checking=true;
             try {
                 UpdateNativeLanguage();
@@ -254,9 +279,32 @@ namespace SCDDB {
             } finally { checking=false; }
         }
 
+        private void UpdateOverlayFocus(){
+            if(overlayDashboardWindow==null||overlayDashboardWindow.IsDisposed)return;
+            uint id;GetWindowThreadProcessId(GetForegroundWindow(),out id);
+            bool game=false;try{if(id!=0){var name=Process.GetProcessById((int)id).ProcessName;game=name.Equals("StarCitizen",StringComparison.OrdinalIgnoreCase)||name.Equals("StarCitizen_BE",StringComparison.OrdinalIgnoreCase);}}catch{}
+            overlayDashboardWindow.SetGameFocus(game);
+        }
+
+        private async Task FactoryReset() {
+            if(resetInProgress)return;resetInProgress=true;
+            try {
+                foreach(var dashboard in dashboardWindows.ToArray())if(!dashboard.IsDisposed)dashboard.Close();
+                dashboardWindows.Clear();dashboardWindow=null;
+                await web.CoreWebView2.Profile.ClearBrowsingDataAsync();
+                var session=await GetSession();if(session==null)throw new IOException("Session");
+                using(var request=new HttpRequestMessage(HttpMethod.Post,origin+"/api/factory-reset")){
+                    request.Headers.Add("X-Admin-Token",new Uri(session).Fragment.Substring(1));request.Headers.Add("Origin",origin);request.Content=new StringContent("{\"confirm\":true}",Encoding.UTF8,"application/json");
+                    using(var response=await http.SendAsync(request)){response.EnsureSuccessStatusCode();}
+                }
+                web.CoreWebView2.Navigate(session);
+            } catch {MessageBox.Show(this,NativeText.T("Zurücksetzen fehlgeschlagen. Bitte das Hauptfenster über die Verknüpfung öffnen."),"SCDDB");web.CoreWebView2.Reload();}finally{resetInProgress=false;}
+        }
+
         private async Task ExitApplication() {
             if(exiting)return;
             exiting=true; monitor.Stop(); menu.Enabled=false;
+            Hide();web.Visible=false;if(web.CoreWebView2!=null){web.CoreWebView2.Stop();web.CoreWebView2.Navigate("about:blank");}
             foreach(var dashboard in dashboardWindows.ToArray())if(!dashboard.IsDisposed)dashboard.Close();
             try {
                 var current=await GetSession();
@@ -274,7 +322,7 @@ namespace SCDDB {
         }
 
         protected override void Dispose(bool disposing) {
-            if(disposing) { if(registration!=null)registration.Unregister(null);if(dashboardRegistration!=null)dashboardRegistration.Unregister(null);if(dashboardWindow!=null)dashboardWindow.Dispose(); monitor.Dispose(); tray.Dispose(); menu.Dispose(); http.Dispose(); if(child!=null)child.Dispose(); }
+            if(disposing) {if(closeOverlayRegistration!=null)closeOverlayRegistration.Unregister(null);if(closeOverlaySignal!=null)closeOverlaySignal.Dispose(); if(registration!=null)registration.Unregister(null);if(dashboardRegistration!=null)dashboardRegistration.Unregister(null);if(overlayRegistration!=null)overlayRegistration.Unregister(null);if(dashboardWindow!=null)dashboardWindow.Dispose(); monitor.Dispose(); tray.Dispose(); menu.Dispose(); http.Dispose(); if(child!=null)child.Dispose(); }
             base.Dispose(disposing);
         }
         private sealed class Health { public string app { get; set; } public string version { get; set; } }

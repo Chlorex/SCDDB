@@ -1,5 +1,11 @@
 // Only documented telemetry is used. The current SDK has no mobiGlas-open flag.
-export const activationModes=['fps','pilot','turret','crew','mining','salvage','scanning','quantum','passenger'];
+
+const movement=["motionUnknown","foot","eva","seated"],roles=["roleUnknown","pilot","gunner","crew"],operators=["modeUnknown","inactive","flight","combat","turretMode","missile","scanning","mining","quantum","refuel",null,"salvage"];
+export function actorModes(frame){
+ const a=frame.actor?.state;if(frame.game?.state!==3||!a)return [];
+ return [operators[a.operatorMode],roles[a.crewRole],movement[a.locomotion]].filter(Boolean);
+}
+export const activationModes=[...movement,...roles,...operators.filter(Boolean),'fps','turret','passenger'];
 export function situation(frame){
  if(frame.game?.state!==3||!frame.actor?.state)return null;
  const a=frame.actor.state;
@@ -10,7 +16,11 @@ export function situation(frame){
 }
 export function automaticTab(dashboards,context){
  // A specialised operator mode wins over the generic crew role.
- const candidates=[context?.situation,context?.role].filter(Boolean);
+ const modes=context?.modes||[];
+ const candidates=[...modes.filter(id=>operators.includes(id)&&id!=='modeUnknown'&&id!=='inactive'),
+  ...modes.filter(id=>roles.includes(id)&&id!=='roleUnknown'),
+  ...modes.filter(id=>movement.includes(id)&&id!=='motionUnknown'),
+  context?.situation,context?.role,...modes].filter(Boolean);
  for(const candidate of candidates){const d=dashboards.find(d=>d.activation===candidate);if(d)return d.id;}
  return null;
 }

@@ -1,5 +1,35 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.6-008-Test
+
+Automatische Tab-Auswahl nach Bewegung, Crew-Rolle und Bedienmodus. Beim Verschieben zeigen vier Abstände den Platz bis zum Rasterrand in Pixeln. Die Bearbeitung bleibt bei kurzzeitigem Fokusverlust aktiv. Browserstart, Designauswahl und übersetzte Abschnittstitel im Hauptfenster korrigiert.
+
+## 0.8.6-003
+
+Das Dashboard öffnet als Ansicht im SCDDB-Hauptfenster; Browseransichten bleiben möglich. „Dashboard anpassen“ und „Dashboard schließen“ erscheinen nur nativ. Overlay-Schließen verwendet einen eigenen Befehl und schließt niemals das Dashboard. Drei neue farbschemaabhängige Formen (Ring, Doppelring, Radial-Achteck) bieten einen optional mittigen Wert und beidseitigen Aufbau am Rand. Favoriten-/Zuletzt-verwendet-Filter entfernt. Das Overlay hat einen transparenten Hintergrund; Raster und ausgeblendete Kacheln erscheinen nur im editierbaren Modus. „Anklickbar“ heißt jetzt „Editierbar“. Hauptlogo: logo_scddb.png; Projektlink-Logo: logo_projekt1492.png mit 64 × 64 px. Keine Tests ausgeführt; keine Veröffentlichung.
+
+## 0.8.6-002
+
+Overlay-Einstellungen sind im Dashboard über „Overlay anpassen“ direkt schaltbar und wirken nur auf das Overlay: Vollbild, Vordergrund, Anklickbarkeit und Sperre. Rahmen, Farben, Transparenz und weitere Kacheleinstellungen werden auch bei Aktor-Kacheln laufend übernommen. Das Overlay-Menü ist auf Kachel hinzufügen, Raster, Overlay anpassen/schließen und Tabs reduziert. Datenratenstatistik und Datenalter werden nicht mehr angezeigt. Fehlende Verbindung/Passphrase erscheinen rot im Header; Klick öffnet die Passphrase-Eingabe. Die Passphrase gilt für die aktuelle Sitzung. Neues Projekt-1492-Logo auf der Hauptseite mit 180 × 180 px. Keine Anwendungs- oder Desktop-Tests ausgeführt.
+
+## 0.8.6-001
+
+Sicherungen stellen den ursprünglichen Tab wieder her oder legen einen neuen an; die Abfrage nennt das Ziel. OBS-IDs und aktuelle OBS-Markierungen bleiben erhalten. Undo/Redo bewahrt spätere Titel-, Farb-, Sperr- und Tabänderungen. Das Datenalter wird aus der lokalen Empfangszeit bestimmt; die Grenze von 1–2 Sekunden entspricht der serverseitigen Gültigkeit. Laufende Kurven bleiben bei unabhängigen Einstellungen erhalten. Gespeicherte OBS-Links überleben das Entfernen ihrer Dashboard-Kachel.
+
+
+## Neu in 0.8.6
+
+Im Kachel-Rechtsklickmenü unter **Einstellungen → Darstellung und Warnungen** stehen kompakter Text, Rundinstrument, Halbkreis, vertikaler Balken, Funkenlinie und Mehrfachanzeige bereit. Titel und Wert sind getrennt skalierbar. Der Verlauf reicht von 10 bis 600 Sekunden; Warnschwellen verwenden Hysterese und Ruhezeit. Datenalter und fehlende Werte werden je Kachel angezeigt.
+
+Die Dashboard-Werkzeugleiste bietet Vorlagen für Mining, Salvage und Kampf aus tatsächlich vorhandenen Katalogfeldern, Tab-Import/-Export, Layout-Sicherungen und Rückgängig/Wiederholen. Mehrfachauswahl per Schalter oder Umschalt-Klick ermöglicht Ausrichten, Verteilen und gemeinsame Rasterschritte. Ungültige Überlappungen werden vollständig abgelehnt. Im Tablet-Modus sind Griffe größer; langes Berühren öffnet das Kachelmenü.
+
+Favoriten und zuletzt verwendete Elemente befinden sich im Kacheleditor. Aktoren werden als verfügbar bzw. nicht verfügbar gekennzeichnet. Die OBS-Kacheln lassen sich suchen, gruppieren und nach Name oder Erstellzeit sortieren. OBS-Browserquellen bleiben ein praktischer Helfer für Streamer und verwenden dieselben Kacheldarstellungen.
+
+**Aufnahme starten/beenden** speichert eigene Telemetrie lokal als JSON. **Aufnahme laden** spielt sie im aktuellen Dashboard ab; Spielaktionen sind während der Wiedergabe gesperrt. Die Anzeige nennt Datenrate und Alter des letzten Frames. Es findet kein Upload der Aufnahme statt.
+
+Grenzen: Rückgängig/Wiederholen umfasst 20 Geometrie-/Kachelschritte je Tab bis zum Dienstneustart; bis zu 20 Layout-Sicherungen bleiben lokal erhalten. Aufnahmen werden mit höchstens zwei Samples pro Sekunde gespeichert und bei 7.200 Frames oder ungefähr 20 MiB automatisch abgeschlossen. Vorlagen erfinden keine fehlenden SDK-Felder. Warnungen sind visuell. Echtspiel-, OBS-Dauerlast- und reale Tablet-Tests stehen noch aus.
+
+
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md)
 
 <img src="assets/scddb-logo.png" alt="SCDDB Logo" width="240">
@@ -142,3 +172,9 @@ Discord Test!
 - Dreifach-Schieber Alles / Sensoren / Aktoren direkt unter Kategorien. Kategorie- und Elementlisten werden gemeinsam gefiltert; die bisherige Checkbox für reine Aktoren entfällt. Sensoren behalten passende optionale Aktoren, eigenständige Aktoren lassen sich direkt auswählen.
 - Design direkt unter Titel: Automatik / manuelle Auswahl. Herstellerliste und eigene Farben erscheinen nur bei manueller Auswahl. Beide Rahmen-Schalter stehen gemeinsam in einer Zeile.
 - DE/EN/FR aktualisiert. Die neue Ordnerstruktur und die angepasste SDK-Pfadkonfiguration bleiben erhalten; persönliche Einstellungen bleiben unter %LOCALAPPDATA%\SCDDB.
+
+
+
+[0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
+
+[0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)

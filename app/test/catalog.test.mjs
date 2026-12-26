@@ -37,8 +37,10 @@ test('contract details latch only inside one revision and clear when contract di
 });
 test('four theme colors round-trip and reject malformed URL values',()=>{
  for(const theme of themes){assert.equal(theme.colors.length,4);for(const hex of theme.colors){assert.equal(rgbToHex(hexToRgb(hex)),hex);const rgb=hexToRgb(hex);const round=hsvToRgb(...rgbToHsv(...rgb));assert.ok(round.every((v,i)=>Math.abs(v-rgb[i])<=1));}}
- assert.deepEqual(palette(new URLSearchParams('theme=unknown')),themes[0].colors);
- assert.deepEqual(palette(new URLSearchParams('theme=manual&c0=FF0000&c1=bad&c2=000000&c3=00FF00')),['#FF0000',themes[0].colors[1],'#000000','#00FF00']);
+ const standard=themes.find(theme=>theme.id==='projekt1492');
+ assert.deepEqual(palette(new URLSearchParams()),standard.colors);
+ assert.deepEqual(palette(new URLSearchParams('theme=unknown')),standard.colors);
+ assert.deepEqual(palette(new URLSearchParams('theme=manual&c0=FF0000&c1=bad&c2=000000&c3=00FF00')),['#FF0000',standard.colors[1],'#000000','#00FF00']);
 });
 test('current web pages and server have no removed integration references',()=>{
  for(const file of ['public/index.html','public/app.js','public/overlay.html','server.mjs','Start-HUD.ps1'])assert.doesNotMatch(fs.readFileSync(path.resolve(import.meta.dirname,'..',file),'utf8'),/telemetry.?viewer|api\/viewer|launchViewer/i,file);

@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareVersions,selectRelease,UpdateChecker} from '../updates.mjs';
 const release=(tag,extra={})=>({tag_name:tag,published_at:'2026-01-01',draft:false,prerelease:tag.includes('-'),...extra});
+test('local four-part versions compare without suggesting the older published beta',()=>{
+ assert.equal(compareVersions('0.8.5.1-beta','0.8.5-beta'),1);assert.equal(compareVersions('0.8.6-beta','0.8.5.1-beta'),1);
+ assert.equal(selectRelease([release('v0.8.5-beta')],'0.8.5.1-beta').available,false);assert.equal(selectRelease([release('v0.8.6-beta')],'0.8.5.1-beta').version,'0.8.6-beta');
+});
 test('update selection handles semver, betas, numeric prereleases, drafts and stable channels',()=>{
  const ordered=['0.7.3-beta','0.7.4-alpha','0.7.4-beta','0.7.4-beta.2','0.7.4-beta.10','0.7.4-rc.1','0.7.4','0.7.10-beta','0.8.0'];for(let i=1;i<ordered.length;i++)assert.equal(compareVersions(ordered[i],ordered[i-1]),1);assert.equal(compareVersions('v0.7.4-beta+build','0.7.4-beta'),0);
  const entries=[release('v0.7.4-beta'),release('v0.7.5-beta'),release('v9.0.0',{draft:true}),release('invalid'),release('v2.0.0',{published_at:null})];assert.equal(selectRelease(entries,'0.7.4-beta').version,'0.7.5-beta');assert.equal(selectRelease(entries,'0.7.5-beta').available,false);assert.equal(selectRelease(entries,'0.7.4').available,false);assert.equal(selectRelease([release('v0.7.5-beta',{html_url:'https://evil.example'})],'0.7.4-beta').url,'https://github.com/Chlorex/SCDDB/releases/tag/v0.7.5-beta');

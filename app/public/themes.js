@@ -1,6 +1,9 @@
 export const colorRoles=[['accent','Akzent'],['text','Text'],['panel','Hintergrund'],['damage','Schadensimpuls']];
 // Inspired interface palettes, not official color specifications or copied artwork.
 export const themes=[
+ {id:'day',name:'Tag · Hoher Kontrast',colors:['#005A70','#091C24','#F4F9FC','#A6192E']},
+ {id:'night',name:'Nacht · Hoher Kontrast',colors:['#69D2B0','#FFF7E1','#060A0E','#FF956C']},
+ {id:'accessible',name:'Barrierearm · Blau / Orange',colors:['#69BDF5','#FFFFFF','#111B28','#FFB347']},
  {id:'rsi',name:'RSI · Cyan / Weiß',colors:['#75E9F1','#E3F8FC','#081920','#FF6278']},
  {id:'drake',name:'Drake Interplanetary · Industriegelb',colors:['#D9B653','#F2ECD8','#1A2119','#E55D49']},
  {id:'aegis',name:'Aegis Dynamics · Rot / Stahl',colors:['#D95760','#EAECEF','#171C23','#FFAC68']},
@@ -10,11 +13,13 @@ export const themes=[
  {id:'crusader',name:'Crusader Industries · Blau / Weiß',colors:['#78B8E8','#EFF8FF','#11213B','#F2767B']},
  {id:'argo',name:'ARGO Astronautics · Signalorange',colors:['#F38D43','#FFF0E1','#201B18','#FF5C67']},
  {id:'uee',name:'UEE · Marineblau / Gold',colors:['#DCC477','#E8F0FA','#101C35','#ED6C6C']},
+ {id:'projekt1492',name:'Projekt 1492',colors:['#35BFC4','#D9F3E5','#061312','#F16135']},
  {id:'ninetails',name:'Nine Tails · Violett',colors:['#C189F5','#F4E9FF','#201329','#FF6E9C']},
 ];
+export const defaultTheme=themes.find(t=>t.id==='projekt1492');
 export function palette(params){
- const name=params.get('theme')||'rsi';
- const base=themes.find(t=>t.id===name)||themes[0];
+ const name=params.get('theme')||defaultTheme.id;
+ const base=themes.find(t=>t.id===name)||defaultTheme;
  return name==='manual'?colorRoles.map((_,i)=>/^[a-f0-9]{6}$/i.test(params.get('c'+i)||'')?'#'+params.get('c'+i):base.colors[i]):base.colors;
 }
 export function applyPalette(element,colors){colorRoles.forEach(([key],i)=>element.style.setProperty('--'+key,colors[i]));}

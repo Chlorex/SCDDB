@@ -1,8 +1,120 @@
 # Änderungsprotokoll
 
+## 0.8.6-008-Test
+
+Automatische Tab-Auswahl nach Bewegung, Crew-Rolle und Bedienmodus. Beim Verschieben zeigen vier Abstände den Platz bis zum Rasterrand in Pixeln. Die Bearbeitung bleibt bei kurzzeitigem Fokusverlust aktiv. Browserstart, Designauswahl und übersetzte Abschnittstitel im Hauptfenster korrigiert.
+
 [Deutsch](CHANGELOG.md) · [English](CHANGELOG.en.md) · [Français](CHANGELOG.fr.md)
 
 ## Noch nicht veröffentlicht
+
+### 0.8.6-003 · local
+
+Das Dashboard öffnet als Ansicht im SCDDB-Hauptfenster; Browseransichten bleiben möglich. „Dashboard anpassen“ und „Dashboard schließen“ erscheinen nur nativ. Overlay-Schließen verwendet einen eigenen Befehl und schließt niemals das Dashboard. Drei neue farbschemaabhängige Formen (Ring, Doppelring, Radial-Achteck) bieten einen optional mittigen Wert und beidseitigen Aufbau am Rand. Favoriten-/Zuletzt-verwendet-Filter entfernt. Das Overlay hat einen transparenten Hintergrund; Raster und ausgeblendete Kacheln erscheinen nur im editierbaren Modus. „Anklickbar“ heißt jetzt „Editierbar“. Hauptlogo: logo_scddb.png; Projektlink-Logo: logo_projekt1492.png mit 64 × 64 px. Keine Tests ausgeführt; keine Veröffentlichung.
+
+
+### 0.8.6-002 · local
+
+Organisatorischer Umzug: aktueller Quellcode liegt jetzt unter `Quellcode/`; SDK-Standardpfad, aktuelles Bereitstellungsskript und Backup-Einstieg angepasst. Keine Versionsänderung oder Veröffentlichung.
+
+Overlay-Einstellungen sind im Dashboard über „Overlay anpassen“ direkt schaltbar und wirken nur auf das Overlay: Vollbild, Vordergrund, Anklickbarkeit und Sperre. Rahmen, Farben, Transparenz und weitere Kacheleinstellungen werden auch bei Aktor-Kacheln laufend übernommen. Das Overlay-Menü ist auf Kachel hinzufügen, Raster, Overlay anpassen/schließen und Tabs reduziert. Datenratenstatistik und Datenalter werden nicht mehr angezeigt. Fehlende Verbindung/Passphrase erscheinen rot im Header; Klick öffnet die Passphrase-Eingabe. Die Passphrase gilt für die aktuelle Sitzung. Neues Projekt-1492-Logo auf der Hauptseite mit 180 × 180 px. Keine Anwendungs- oder Desktop-Tests ausgeführt.
+
+
+### 0.8.6-001 · local
+
+- Wiederherstellung zielt auf den Ursprungstab bzw. legt einen neuen Tab an; Abfrage nennt das Ziel. Profil-IDs und aktueller OBS-Status bleiben erhalten, belegte und gesperrte Daten werden geschützt. Undo/Redo ändert nur die betroffene Geometrie/Kachel und bewahrt spätere Titel-, Farb-, Sperr- und Tabänderungen. Ladehinweise bleiben flüchtig, ungültige Dateien werden mit benanntem Backup gemeldet. Datenalter nutzt lokale Empfangszeit (1–2 Sekunden), Kurven und Warnzustände bleiben bei unabhängigen Einstellungen erhalten. Touch-Toleranz, Klickunterdrückung, stabile OBS-Gruppen, übersetzte Mehrfachanzeigen und Rendering/Datenratenmessung korrigiert. Gespeicherte OBS-Links bleiben nach Kachellöschung erhalten.
+
+
+### 0.8.6 · local
+
+Im Kachel-Rechtsklickmenü unter **Einstellungen → Darstellung und Warnungen** stehen kompakter Text, Rundinstrument, Halbkreis, vertikaler Balken, Funkenlinie und Mehrfachanzeige bereit. Titel und Wert sind getrennt skalierbar. Der Verlauf reicht von 10 bis 600 Sekunden; Warnschwellen verwenden Hysterese und Ruhezeit. Datenalter und fehlende Werte werden je Kachel angezeigt.
+
+Die Dashboard-Werkzeugleiste bietet Vorlagen für Mining, Salvage und Kampf aus tatsächlich vorhandenen Katalogfeldern, Tab-Import/-Export, Layout-Sicherungen und Rückgängig/Wiederholen. Mehrfachauswahl per Schalter oder Umschalt-Klick ermöglicht Ausrichten, Verteilen und gemeinsame Rasterschritte. Ungültige Überlappungen werden vollständig abgelehnt. Im Tablet-Modus sind Griffe größer; langes Berühren öffnet das Kachelmenü.
+
+Favoriten und zuletzt verwendete Elemente befinden sich im Kacheleditor. Aktoren werden als verfügbar bzw. nicht verfügbar gekennzeichnet. Die OBS-Kacheln lassen sich suchen, gruppieren und nach Name oder Erstellzeit sortieren. OBS-Browserquellen bleiben ein praktischer Helfer für Streamer und verwenden dieselben Kacheldarstellungen.
+
+**Aufnahme starten/beenden** speichert eigene Telemetrie lokal als JSON. **Aufnahme laden** spielt sie im aktuellen Dashboard ab; Spielaktionen sind während der Wiedergabe gesperrt. Die Anzeige nennt Datenrate und Alter des letzten Frames. Es findet kein Upload der Aufnahme statt.
+
+Grenzen: Rückgängig/Wiederholen umfasst 20 Geometrie-/Kachelschritte je Tab bis zum Dienstneustart; bis zu 20 Layout-Sicherungen bleiben lokal erhalten. Aufnahmen werden mit höchstens zwei Samples pro Sekunde gespeichert und bei 7.200 Frames oder ungefähr 20 MiB automatisch abgeschlossen. Vorlagen erfinden keine fehlenden SDK-Felder. Warnungen sind visuell. Echtspiel-, OBS-Dauerlast- und reale Tablet-Tests stehen noch aus.
+
+
+
+### 0.8.5.7-005 · local
+
+- OBS-Löschen fragt vorab nach. Overlay übernimmt Design und Sprache ohne eigene Auswahl. Dashboard- und Overlay-Tab-Sperren werden getrennt gespeichert. Mehrfenster-Schalter entfernt; je ein Dashboard und Overlay bleiben verfügbar.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-004 · local
+
+- OBS-Vorschauen teilen sich einen Datenstrom statt HTTP-Verbindungen je iframe zu belegen. Button-Handler werden vor dem Laden angebunden. Beim Beenden wird die Webansicht vor dem Dienst verborgen und gestoppt.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-003 · local
+
+- OBS-Buttons und WebView2-Navigation repariert; Reconnect/Shutdown, Update-Body, Sequenzen und Rasterkapazität abgesichert. QR-Codes, Layoutsignatur, Farbrad und Enum-Texte gecacht/optimiert; Demo-, Auto-Save-, Passphrase- und Aktorhinweise ergänzt.
+- Tests: non exécutés / not run / nicht ausgeführt. GitHub: keine Veröffentlichung.
+
+
+### 0.8.5.7-002 · local
+
+- Drei getrennte Fensterrollen: SCDDB mit OBS-Kacheln, Dashboard und Overlay. Dashboard und Overlay werden jeweils wiederverwendet. OBS-Stylesheet ausgeliefert; Bearbeiten verwendet einen direkten Link, Löschen den gemeinsamen autorisierten SettingsClient mit einmaliger 403-Wiederholung. Lokal kompiliert; keine Tests und keine Veröffentlichung.
+
+### 0.8.5.7 · lokal
+
+- OBS-Dashboard heißt jetzt OBS-Kacheln. Zurück und Dashboard öffnen sind direkte Navigationslinks; der alte Pfad bleibt als Alias verfügbar.
+- Overlay-Modus und Overlay-Schließen sind auch im normalen Dashboard sichtbar. Overlay-Fenster starten im Bearbeitungsmodus mit sichtbarem Menü.
+- Fensteroptionen enthalten jetzt einen Schalter für Raster-Punkte. Punkte werden im Overlay-Aktivmodus immer ausgeblendet und im Bearbeitungsmodus gemäß Fenstereinstellung angezeigt.
+- Die drei Hauptschaltflächen in SCDDB verwenden dasselbe Button-Design. Overlay-Einstellungen einschließlich Raster-Punkten bleiben direkt aus dem Dashboard aufrufbar.
+- Windows-Programm lokal kompiliert und installiert; Quellcode-ZIP und Dokumentation aktualisiert. Tests nicht ausgeführt, keine GitHub-Veröffentlichung.
+
+### 0.8.5.6 · lokal
+
+- OBS-Dashboard listet gespeicherte OBS-Quellen mit Vorschau, Sensor/Aktor, Erstellzeit, letzter Öffnung sowie Kopier-, Bearbeiten- und Löschen-Aktion.
+- Kacheleditor öffnet seitlich neben vorhandenen Kacheln; Änderungen werden direkt vorgeschaut und lassen sich mit Abbrechen bis zum Öffnen zurücksetzen.
+- Verbindungsdetails zeigen Sensor-, Aktor- und Debug-Verfügbarkeit samt Hilfehinweis. Dashboard-Overlay kann als eigenes Fenster auf dem primären Bildschirm geöffnet und zwischen Aktiv- und Bearbeitungsmodus geschaltet werden.
+- Lokal kompiliert und Quellcode-ZIP erstellt. Tests nicht ausgeführt; die Messung mit mindestens sieben OBS-Quellen bleibt offen.
+
+### 0.8.5.5 · lokal
+
+- Ungültige Request-URLs liefern HTTP 400; Request-Bodies werden bis 64 KiB gepuffert und erst danach gemeinsam als UTF-8 dekodiert. Bei keinem SSE-Client wird kein Telemetrie-Snapshot erzeugt.
+- Nach SDK-Feldänderungen werden nur betroffene Profile, Standardzuordnungen und Kacheln aus den Einstellungen entfernt. Vorher wird `display-settings.json.pre-sdk-fields-backup` angelegt; die Oberfläche meldet die Bereinigung.
+- Server-Instanzkennungen lösen niedrigere Revisionen nach einem Neuaufbau korrekt auf. Trefferimpulse nutzen `data.sampleAt`; Dashboard-Kacheln konfigurieren Instrumente nur beim Aufbau oder bei Profiländerung, und Offline-Kacheln bauen ihr DOM nicht erneut pro Frame auf.
+- Die Instrumentensuche speichert beim Tippen keine Profile; eine bewusste Auswahl oder das Kopieren eines OBS-Links speichert weiterhin. Tab-Meldungen blenden sich aus; Link-Kopieren meldet, ob die Adresse lokal oder vom aktuellen Gerät stammt und schließt das Menü.
+- Suche ab zwei Zeichen in Designer und Kacheleditor vereinheitlicht. Nicht verfügbare Aktoren sind deaktiviert; gelöschte OBS-Quellen zeigen einen knappen Hinweis. Fensteroptionen, OBS-Farben und Reaktivierung sind eindeutiger benannt. Vollbild zeigt kurz einen Maus-/Touch-Hinweis.
+- Native Sprache wird nur bei Änderung aktualisiert. SSE-Verhalten mit sieben oder mehr OBS-Quellen wurde auf ausdrückliche Anweisung nicht gemessen; Tests wurden ergänzt, aber nicht ausgeführt. Lokal kompiliert, keine Veröffentlichung.
+
+### 0.8.5.4 · lokal
+
+- Overlay-Fenster merken sich beim ersten Datenstrom-Eintrag lediglich die Auswahlrevision. Nur später entstandene Auswahlen werden angewendet. Normale Fenster senden keine regelmäßige Presence; eine Abmeldung erfolgt beim Verlassen des Overlay-Modus und weiterhin beim Schließen.
+- Presence-Einträge behalten neun Sekunden Laufzeit und maximal 128 Fenster. Ein einmaliger Ablauf-Timer und geplante Benachrichtigungen aktualisieren alle Strom-Clients beim Anmelden, Abmelden, Reset und Ablauf; ohne Einträge bleibt kein Presence-Timer aktiv.
+- Alte unbekannte Status-Alias-Schlüssel werden beim Laden und bei Profil-Updates bereinigt; neu eingesandte Alias-Sätze bleiben streng geprüft. Fehlende Messwerte einschließlich Listen werfen keinen Fehler. Statusoptionen werden unveränderlich je Feld-ID zwischengespeichert und bei neuem Katalog geleert.
+- Katalogbefund: DOOR_OPEN_STATE_OPENED = 1, DOOR_OPEN_STATE_CLOSED = 2. „Offen“ und „Schließen“ bei Wert 1 bleiben deshalb korrekt.
+- Nachkommastellen bleiben sichtbar; Prozentwerte zeigen mindestens eine Stelle, etwa 10,0 %. Ganzzahlige Anzahlen bleiben ganzzahlig. Neue Verhaltenstests für Status, Aliase, Presence, Auswahlrevisionen und Zahlenformatierung ergänzt, auf Anweisung nicht ausgeführt.
+- Veraltete lokale Anleitung 0.8.5.2 entfernt, Verweise bereinigt. Optionale Gesamtformatierung nicht vorgenommen. Nur lokale Kompilierung, keine Veröffentlichung.
+
+## 0.8.5.3
+
+- Kacheln schweben beim Verschieben über anderen Kacheln. Ungültige Ablageflächen sind markiert; beim Loslassen kehrt die Kachel an den ursprünglichen Platz zurück. Raster, Andocken und Überlappungsschutz beim Speichern bleiben erhalten.
+- Tab-Menü: „Im Overlay aktivieren“ wählt den Tab in geöffneten Overlay-Fenstern, ohne das bedienende Dashboard umzuschalten. Ohne angemeldetes Overlay ist die Option deaktiviert. Fenster melden sich regelmäßig; geschlossene oder abgebrochene Sitzungen verfallen spätestens nach neun Sekunden. Die manuelle Auswahl gilt bei automatischer Tab-Wahl bis zum nächsten Rollen-/Situationswechsel.
+- Kontextbezogene Statusnamen in DE/EN/FR, unter anderem Licht, Energie, Türen, Verriegelung, Fahrwerk, Boost, Waffenbereitschaft und Atmosphäre. Eigene Status-Aliase werden über das Kachel-Rechtsklickmenü bearbeitet, je Kachel gespeichert und auch in ihrer OBS-Quelle verwendet. Ein leerer Alias verwendet wieder die Standardbezeichnung.
+- Aktor-Buttons benennen die nächste Aktion anhand des verfügbaren Status, zum Beispiel Öffnen/Schließen oder Einschalten/Ausschalten. Bei unbekanntem Status wird „Umschalten“ verwendet. Auch reine Aktor-Kacheln behalten ihren Namen und zeigen die Aktion ergänzend an.
+- Version 0.8.5.3. Keine Tests ausgeführt; nur lokal kompiliert, keine Veröffentlichung.
+
+## 0.8.5.2
+
+- Nachprüfung: Veraltete RSI-Fallback-Erwartung im Farbtest korrigiert. Alle 53 Anwendungstests und nativen Prüfungen erfolgreich; zusätzlich gRPC-Integrationstest der kompilierten EXE und eigenständiger Start ohne externes SDK bestanden.
+
+- Ergänzung 0.8.5.2: „Projekt 1492“ in Türkis/Grün mit dunklem Hintergrund und orangefarbenem Impuls als Standard für neue Einstellungen; bestehende Farbauswahlen bleiben erhalten. Designwahl als Buttons. Kacheltitel werden über Rechtsklick → Titel ändern in einem kleinen Dialog bearbeitet.
+- Aktorenlisten werden nur bei tatsächlichen Änderungen im offenen Dialog neu aufgebaut; Suche, Kategorie und ausgewählte Einträge bleiben erhalten. Reset-Marker sind getrennt für Origin und Browser-Tab, damit jeder Tab einmal aufräumt und neu lädt, ohne neue lokale Werte zu löschen oder das Admin-Token zu verlieren.
+- app/package.json ist die einzige Quelle der Anwendungsversionsnummer. Webansicht, Server, Katalog, SEA-Build und generierte C#-Versionsdatei leiten sie daraus ab. Gemeinsame 403-Wiederholung im SettingsClient; Reset-Zähler verhindert das Zurückschreiben und Verbinden inzwischen gelöschter Passphrasen. Vierstellige Versionen bleiben unterstützt; die bereits veröffentlichte 0.8.5-beta bleibt unverändert. Tests angepasst, aber nicht ausgeführt; nur lokal kompiliert.
+
+- Kachelauswahl: Alles / Sensoren / Aktoren als Buttons mit gefilterten Eintragszahlen. Aktoren werden regelmäßig vom Spiel nachgeladen und im offenen Dialog aktualisiert. Der Typwechsel setzt die Kategorie zurück; die Aktorensuche berücksichtigt zugehörige Sensornamen und Beschreibungen. Bekannte Sensor-Aktionen lassen sich ohne Verbindung vorbereiten; zum Auslösen ist weiterhin die Freigabe des Spiels nötig.
+- Neuer Abschnitt 05 / Reset mit Bestätigung: Einstellungen, Dashboards, Quellen, Farben, Passphrasen und Konfigurationssicherungen löschen; Netzwerkzugriff beenden. Native Browserdaten werden geleert, weitere Browseransichten beim nächsten Verbinden zurückgesetzt. Programmdateien und Projektarchive bleiben erhalten.
+- Version 0.8.5.2 ohne Beta-Zusatz. Nur lokaler Build; keine Tests ausgeführt und nichts auf GitHub veröffentlicht.
+
+- Fehlerkorrekturen: Toleranz für bündige Kachelkanten und Migration alter Raster (1–10 Spalten); passende Sensor-Aktionen bleiben im Sensorenfilter erhalten. Einstellungen, Aktoren und Dashboard-Start erneuern abgelaufene UI-Token bei HTTP 403 mit genau einem Wiederholungsversuch. Verbindungsabbrüche leeren die Aktorenliste; nach erfolgreichem Laden des nativen Dashboards wird die Hotkey-Registrierung erneut geprüft.
 
 ## 0.8.5-beta
 

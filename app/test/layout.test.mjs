@@ -4,7 +4,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {SettingsStore} from '../settings.mjs';
-import {rectangle,intersects,validRectangle,snapRectangle,dockRectangle} from '../public/layout.js';
+import {rectangle,intersects,validRectangle,snapRectangle,dockRectangle,fits} from '../public/layout.js';
+test('touching edges tolerate floating point residue but real overlaps still fail',()=>{
+ const a={x:0,y:0,w:10000/3,h:10000/3};
+ for(const residue of [0,1e-13,1e-12])for(const axis of ['x','y']){
+  const b={...a,[axis]:a.w-residue};assert.equal(intersects(a,b),false);assert.equal(intersects(b,a),false);assert.equal(fits(b,[{id:'a',rect:a}],{}),true);
+ }
+ for(const axis of ['x','y']){const b={...a,[axis]:a.w-1e-4};assert.equal(intersects(a,b),true);assert.equal(fits(b,[{id:'a',rect:a}],{}),false);}
+ const tiles=[{id:'a',rect:a}],docked=dockRectangle({x:3300,y:0,w:1000,h:1000},tiles,{},'self',1000,1000,20,false);
+ assert.equal(fits(docked,tiles,{}),true);assert.equal(docked.x,a.w);
+});
+test('free-layout conversion accepts adjacent legacy tiles for every 1–10 column grid',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'scddb-layout-convert-'));
+ try{for(let columns=1;columns<=10;columns++){
+  const folder=path.join(dir,String(columns));fs.mkdirSync(folder);const store=new SettingsStore(folder);store.apply({op:'grid',columns,rows:3});
+  for(let i=0;i<columns*2;i++)store.apply({op:'tile-add',field:'actor.vitals.heartRate'});
+  const before=store.snapshot().dashboards[0],expected=before.tiles.map(tile=>rectangle(tile,before));
+  assert.doesNotThrow(()=>store.apply({op:'tile-add',freeLayout:true,field:'actor.vitals.heartRate'}),'columns '+columns);
+  const converted=store.value.dashboards[0];assert.equal(converted.tiles.length,columns*2+1);assert.deepEqual(converted.tiles.slice(0,-1).map(tile=>tile.rect),expected);
+  assert.deepEqual(new SettingsStore(folder).value.dashboards[0].tiles,converted.tiles);
+ }}finally{assert.equal(path.dirname(dir),os.tmpdir());fs.rmSync(dir,{recursive:true});}
+});
 test('pixel grid snaps absolute positions and docks to neighbouring edges',()=>{
  const r=snapRectangle({x:1234,y:1234,w:1000,h:1000},1000,1000,20,false);assert.equal(r.x,1200);assert.equal(r.y,1200);
  const tile={id:'other',rect:{x:2500,y:0,w:2500,h:2500}};

@@ -9,7 +9,7 @@ test('full text search matches substrings, paths, descriptions and aliases start
  assert.deepEqual(filterEntries(entries,{query:'heart rate'}).map(e=>e.field?.id),['actor.vitals.heartRate']);
  assert.equal(filterEntries(entries,{query:'f'}).length,entries.length);
  assert.equal(filterEntries(entries,{query:'starMAP'})[0].action.actionName,'mobiglasMap');
- assert.equal(filterEntries(entries,{query:'außen'}).length,1);assert.equal(filterEntries(entries,{query:'missing'}).length,0);
+ assert.deepEqual(filterEntries(entries,{query:'außen'}).map(e=>e.key),['sensor:vehicle.state.lightsEnabled','actor:v_lights']);assert.equal(filterEntries(entries,{query:'missing'}).length,0);
 });
 test('type and category filters combine for sensors, standalone actors and matching ship actions',()=>{
  const entries=catalogueEntries(catalog,actions);

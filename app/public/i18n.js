@@ -1,3 +1,4 @@
+import {statusText} from './status.js';
 let dictionaries={de:{},en:{},fr:{}},language='de';
 const originals=new WeakMap(),attributes=new WeakMap();
 export const languages=['de','en','fr'];
@@ -29,16 +30,17 @@ export function fieldDescription(field){
  if(field.extract)return t('Aus dokumentierten Telemetriefeldern zusammengefasst.');
  return t('Telemetriewert: {label}. Verfügbarkeit abhängig vom Spielzustand und den aktivierten Telemetrieoptionen.',{label:fieldLabel(field)});
 }
-export function readingText(field,reading){
+export function readingText(field,reading,profile={}){
+ const status=statusText(field,reading,profile,t);if(status!==null)return status;
  if(field.kind==='string')return reading.text;
  if(['bool','availability','enum'].includes(field.kind))return reading.text.split(' · ').map(part=>{const match=part.match(/^(\d+: )(.*)$/),text=match?match[2]:part,unknown=text.match(/^Unbekannt \((.*)\)$/);return (match?match[1]:'')+(unknown?t('Unbekannt ({value})',{value:unknown[1]}):t(text));}).join(' · ');
  if(reading.timestamp)return new Date(reading.timestamp).toLocaleString(locale(),{timeZone:'UTC'})+' UTC';
- if(field.repeated)return reading.text.split(' · ').map(part=>{const match=part.match(/^(\d+: )(-?[\d.,]+)(.*)$/);if(!match)return part;const number=Number(match[2].replaceAll('.','').replace(',','.'));return Number.isFinite(number)?match[1]+number.toLocaleString(locale(),{maximumFractionDigits:field.precision??1})+match[3]:part;}).join(' · ');
+ if(field.repeated)return reading.text.split(' · ').map(part=>{const match=part.match(/^(\d+: )(-?[\d.,]+)(.*)$/);if(!match)return part;const number=Number(match[2].replaceAll('.','').replace(',','.'));return Number.isFinite(number)?match[1]+number.toLocaleString(locale(),{minimumFractionDigits:field.ratio?Math.max(1,field.precision??1):(field.precision??1),maximumFractionDigits:field.ratio?Math.max(1,field.precision??1):(field.precision??1)})+match[3]:part;}).join(' · ');
  if(Number.isFinite(reading.number)){
   let number=reading.number;if(field.ratio)number*=100;else{if(field.transform?.multiply)number*=field.transform.multiply;if(field.transform?.add)number+=field.transform.add;}
   if(field.deadband&&Math.abs(number)<field.deadband)number=0;
-  const digits=field.kind==='adaptive'||(field.kind==='gauge'&&field.ratio)||/^(u?int32|sint32|s?fixed32)$/.test(field.kind)?0:(field.precision??1);
-  return number.toLocaleString(locale(),{maximumFractionDigits:digits});
+  const digits=field.ratio?Math.max(1,field.precision??1):field.kind==='adaptive'||/^(u?int32|sint32|s?fixed32)$/.test(field.kind)?0:(field.precision??1);
+  return number.toLocaleString(locale(),{minimumFractionDigits:digits,maximumFractionDigits:digits});
  }
  return reading.text;
 }

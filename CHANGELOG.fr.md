@@ -1,8 +1,120 @@
 # Historique des modifications
 
+## 0.8.6-008-Test
+
+Sélection automatique des onglets selon le déplacement, le rôle et le mode opérateur. Quatre distances en pixels indiquent les marges pendant le déplacement. Une brève perte de focus ne coupe plus la modification. Ouverture du navigateur, choix du thème et titres traduits corrigés.
+
 [Deutsch](CHANGELOG.md) · [English](CHANGELOG.en.md) · [Français](CHANGELOG.fr.md)
 
 ## À venir
+
+### 0.8.6-003 · local
+
+Le tableau de bord s’ouvre dans la fenêtre principale SCDDB ; les vues navigateur restent possibles. Réglage/fermeture du tableau de bord uniquement en mode natif. La fermeture de la superposition utilise une commande séparée. Trois formes liées à la palette (anneau, double anneau, octogone radial), valeur centrale optionnelle et progression bidirectionnelle. Filtres favoris/récents supprimés. Fond transparent ; grille et tuiles masquées visibles uniquement en mode modifiable. Logos : logo_scddb.png en tête, logo_projekt1492.png de 64 × 64 px près du lien projet. Tests non exécutés ; aucune publication.
+
+
+### 0.8.6-002 · local
+
+Déplacement des sources actives dans `Quellcode/` ; chemin SDK, déploiement actuel et accès à la sauvegarde actualisés. Aucune modification de version ni publication.
+
+Le dialogue Régler la superposition applique immédiatement plein écran, premier plan, clics et verrouillage uniquement à la superposition. Cadres, couleurs et transparence des tuiles d’action sont aussi actualisés. Menus limités à ajout de tuile, grille, réglage/fermeture et onglets. Statistiques et âge masqués. Un avis rouge permet de saisir la phrase secrète pour la session. Nouveau logo Projekt 1492 de 180 × 180 px. Tests applicatifs et du bureau non exécutés.
+
+
+### 0.8.6-001 · local
+
+- Les sauvegardes restaurent l’onglet d’origine ou créent un onglet avec confirmation ; identifiants OBS et états actuels préservés, données verrouillées protégées. Annuler/rétablir ne change que les tuiles/géométries concernées. Avis de chargement temporaires, sauvegarde nommée en cas de fichier invalide. Âge basé sur la réception locale (1–2 secondes), graphiques conservés. Tolérance tactile, suppression du clic, groupes OBS stables, valeurs multiples traduites et mesures de débit glissantes corrigés. Les liens OBS survivent à la suppression de tuile.
+
+
+### 0.8.6 · local
+
+Le menu contextuel d’une tuile propose **Paramètres → Affichage et alertes** : texte compact, cadran, demi-cercle, barre verticale, courbe miniature et valeurs multiples. Le titre et la valeur ont des échelles indépendantes. Historique de 10 à 600 secondes ; seuils avec hystérésis et délai. Chaque tuile peut afficher l’âge des données et les valeurs manquantes.
+
+La barre du tableau de bord propose des modèles Mining, Salvage et Combat utilisant les champs existants, l’import/export d’onglets, les sauvegardes de disposition et annuler/rétablir. Sélection multiple par bouton ou Maj-clic : alignement, distribution et déplacement collectif par pas de grille. Les chevauchements sont refusés intégralement. Le mode tablette agrandit les poignées ; un appui long ouvre le menu.
+
+Favoris et éléments récents dans l’éditeur ; disponibilité des actions indiquée. Les tuiles OBS proposent recherche, groupes et tri par nom ou date de création. Les sources navigateur OBS restent une aide pratique pour les streamers et utilisent les mêmes affichages.
+
+**Démarrer/Arrêter l’enregistrement** sauvegarde votre télémétrie localement en JSON. **Charger un enregistrement** le rejoue dans le tableau de bord ; les actions du jeu sont désactivées pendant la lecture. Débit et âge de la dernière trame sont affichés. Aucun envoi de l’enregistrement.
+
+Limites : 20 étapes géométriques/tuiles par onglet jusqu’au redémarrage du service, 20 sauvegardes locales persistantes. Au plus deux échantillons par seconde ; arrêt automatique à 7 200 trames ou environ 20 Mio. Les modèles n’inventent aucun champ SDK. Alertes visuelles. Les essais en jeu, OBS prolongé et tablette réelle restent à faire.
+
+
+
+### 0.8.5.7-005 · local
+
+- La suppression OBS demande confirmation. La superposition reprend le thème et la langue sans sélecteur. Les verrouillages des onglets sont indépendants. Option multi-fenêtres supprimée ; un tableau de bord et une superposition restent disponibles.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-004 · local
+
+- Les aperçus OBS partagent un flux au lieu d’occuper une connexion par iframe. Les boutons sont reliés avant le chargement. À la fermeture, la vue web est masquée et arrêtée avant le service.
+- Tests not run / nicht ausgeführt / non exécutés. Keine Veröffentlichung.
+
+
+### 0.8.5.7-003 · local
+
+- Boutons OBS et navigation WebView2 corrigés ; reconnexion/arrêt, réponses de mise à jour, séquences et capacité de grille sécurisés. Cache/optimisation des QR, signatures, roue chromatique et libellés ; aide démo, sauvegarde automatique, phrase secrète et actions améliorée.
+- Tests: non exécutés / not run / nicht ausgeführt. GitHub: keine Veröffentlichung.
+
+
+### 0.8.5.7-002 · local
+
+- Trois fenêtres distinctes : SCDDB avec les tuiles OBS, tableau de bord et superposition. Les fenêtres sont réutilisées. Feuille de style OBS disponible ; modification par lien direct et suppression avec le SettingsClient authentifié et une seule nouvelle tentative après 403. Compilation locale, sans tests ni publication.
+
+### 0.8.5.7 · local
+
+- Le tableau de bord OBS s’appelle désormais Tuiles OBS. Les commandes Retour et Ouvrir le tableau de bord utilisent des liens directs ; l’ancienne route reste disponible comme alias.
+- Le mode superposition et la fermeture sont également visibles dans le tableau de bord ordinaire. Les fenêtres superposées démarrent en mode édition avec le menu visible.
+- Les options de fenêtre comprennent maintenant un interrupteur pour les points de grille. Ils sont toujours masqués en mode superposition actif et suivent le réglage de la fenêtre en mode édition.
+- Les trois boutons principaux de SCDDB partagent le même style. Les réglages de superposition, y compris les points de grille, restent accessibles depuis le tableau de bord.
+- Application Windows compilée et installée localement ; ZIP source et documentation mis à jour. Tests non exécutés, aucune publication GitHub.
+
+### 0.8.5.6 · local
+
+- Le tableau de bord OBS répertorie les sources enregistrées avec aperçu, capteur/action, dates de création et de dernière ouverture, ainsi que les actions copier, modifier et supprimer.
+- L’éditeur de tuile s’ouvre à côté d’une tuile existante. Les changements sont prévisualisés immédiatement et Annuler restaure l’état à l’ouverture.
+- Les détails de connexion indiquent la disponibilité des capteurs, actions et données de débogage avec une aide. La superposition du tableau de bord s’ouvre dans une fenêtre séparée sur l’écran principal et propose les modes actif et édition.
+- Compilation locale et ZIP du code source créés. Tests non exécutés ; la mesure avec au moins sept sources OBS reste à faire.
+
+### 0.8.5.5 · local
+
+- Les URL de requête invalides renvoient HTTP 400. Le corps est mis en mémoire jusqu’à 64 Kio puis décodé une seule fois en UTF-8. Aucun instantané télémétrique n’est construit sans client SSE.
+- Après une évolution des champs SDK, seuls les profils, valeurs par défaut et tuiles concernés sont supprimés. Une copie `display-settings.json.pre-sdk-fields-backup` est créée avant le nettoyage, signalé dans l’interface.
+- L’identifiant d’instance du serveur résout les révisions plus faibles après reconstruction des paramètres. Les impulsions utilisent `data.sampleAt` ; les instruments ne sont configurés qu’à leur création ou changement de profil et les tuiles hors ligne ne reconstruisent pas leur DOM à chaque trame.
+- La saisie dans la recherche d’instrument n’enregistre plus de profils ; une sélection volontaire et la copie d’un lien OBS les enregistrent toujours. Les messages d’onglet disparaissent seuls ; la copie précise si l’adresse est locale ou celle de l’appareil et ferme le menu.
+- Recherche harmonisée à partir de deux caractères. Les actions indisponibles sont désactivées ; les sources OBS supprimées affichent un bref avis. Les options de fenêtre, couleurs OBS et réactivation ont des noms plus précis. Le plein écran affiche brièvement l’aide souris/tactile.
+- La langue native n’est actualisée qu’après un changement. Le comportement SSE avec au moins sept sources OBS n’a pas été mesuré conformément à la demande ; tests de régression ajoutés mais non exécutés. Compilation locale, aucune publication.
+
+### 0.8.5.4 · local
+
+- Les superpositions mémorisent seulement la révision de sélection du premier message. Seules les sélections ultérieures sont appliquées. Les fenêtres ordinaires n’envoient aucun signal périodique ; désinscription à la sortie du mode superposition et toujours à la fermeture.
+- Présence limitée à neuf secondes et 128 fenêtres. Un minuteur ponctuel d’expiration et des notifications planifiées actualisent tous les clients lors des inscriptions, désinscriptions, réinitialisations et expirations. Aucun minuteur de présence sans entrée.
+- Les anciennes clés d’alias inconnues sont nettoyées au chargement et à la modification ; les nouveaux alias restent strictement validés. Valeurs manquantes et listes gérées sans exception. Options d’état immuables mises en cache par identifiant de champ, puis effacées lors d’un nouveau catalogue.
+- Constat du catalogue : DOOR_OPEN_STATE_OPENED = 1, DOOR_OPEN_STATE_CLOSED = 2. Ouvert et Fermer pour la valeur 1 restent corrects.
+- Décimales toujours visibles ; pourcentages avec au moins une décimale, par exemple 10,0 %. Comptages entiers conservés. Tests comportementaux ajoutés pour états, alias, présence, révisions et formatage, non exécutés conformément à la demande.
+- Ancien guide local 0.8.5.2 supprimé, liens corrigés. Formatage global optionnel non réalisé. Compilation locale uniquement, aucune publication.
+
+## 0.8.5.3
+
+- Les tuiles flottent au-dessus des autres pendant leur déplacement. Une position de dépôt invalide est signalée ; relâcher la tuile la ramène à sa position initiale. Grille, accrochage et contrôle des chevauchements à l’enregistrement conservés.
+- Menu d’onglet : Activer dans la superposition sélectionne l’onglet dans les superpositions ouvertes sans changer le tableau de bord de commande. Option désactivée sans superposition enregistrée. Les fenêtres signalent leur présence ; les sessions fermées ou interrompues expirent sous neuf secondes. Avec la sélection automatique, le choix manuel reste actif jusqu’au prochain changement de rôle/situation.
+- Libellés d’état contextuels DE/EN/FR pour éclairage, énergie, portes, verrouillage, train, boost, armes et atmosphère. Alias personnalisés par tuile dans le menu contextuel, également utilisés par sa source OBS. Un alias vide rétablit le libellé par défaut.
+- Les boutons indiquent l’action suivante selon l’état disponible : Ouvrir/Fermer ou Allumer/Éteindre. Si l’état est inconnu : Basculer. Les tuiles d’action conservent leur nom avec la commande ajoutée.
+- Version 0.8.5.3. Aucun test exécuté ; compilation locale uniquement, aucune publication.
+
+## 0.8.5.2
+
+- Vérification : ancienne attente de repli RSI corrigée dans le test de couleurs. Les 53 tests et contrôles natifs réussissent, ainsi que l’intégration gRPC de l’EXE compilée et le démarrage autonome sans SDK externe.
+
+- Compléments 0.8.5.2 : style Projet 1492 turquoise/vert, fond sombre et impulsion orange par défaut pour les nouveaux paramètres ; choix de couleurs existants conservés. Sélection du style par boutons. Modification du titre via clic droit → Modifier le titre dans un petit dialogue.
+- Le dialogue ne reconstruit les listes d’actions que lorsqu’elles changent, en conservant recherche, catégorie et sélection. Marqueurs de réinitialisation distincts par origine et onglet : chaque session est nettoyée et rechargée une fois sans effacer les nouvelles valeurs locales ni perdre le jeton administrateur.
+- app/package.json est la source unique de version pour interface web, serveur, catalogue, compilation SEA et fichier C# généré. Nouvelle tentative HTTP 403 commune dans SettingsClient ; un compteur de réinitialisation empêche d’enregistrer ou de connecter une phrase secrète supprimée pendant son déchiffrement asynchrone. Versions à quatre composantes conservées ; version 0.8.5-beta publiée inchangée. Tests adaptés mais non exécutés ; compilation locale uniquement.
+
+- Sélection des tuiles : boutons Tout / Capteurs / Actions avec nombre d’entrées filtrées. Les actions du jeu sont rechargées régulièrement, y compris dans le dialogue ouvert. Changer de type réinitialise la catégorie ; la recherche inclut les noms et descriptions des capteurs associés. Les actions connues peuvent être préparées hors connexion ; leur déclenchement exige toujours l’autorisation du jeu.
+- Nouvelle section 05 / Réinitialisation avec confirmation : supprimer paramètres, tableaux de bord, sources, couleurs, phrases secrètes et sauvegardes de configuration ; désactiver l’accès réseau. Les données du navigateur natif sont effacées ; les autres vues sont réinitialisées à leur prochaine connexion. Fichiers du programme et archives du projet conservés.
+- Version 0.8.5.2 sans suffixe bêta. Compilation locale uniquement ; aucun test exécuté, aucune publication sur GitHub.
+
+- Correctifs : tolérance pour les bords de tuiles jointifs et migration des anciennes grilles (1–10 colonnes) ; les actions compatibles sont conservées dans le filtre Capteurs. Paramètres, actions et ouverture du tableau de bord renouvellent les jetons d’interface expirés après HTTP 403 avec une seule nouvelle tentative. Les déconnexions vident la liste d’actions ; le chargement réussi du tableau de bord natif revérifie l’enregistrement du raccourci.
 
 ## 0.8.5-beta
 

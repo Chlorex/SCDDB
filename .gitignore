@@ -22,3 +22,5 @@ app/catalog.json
 docs/datenkatalog.md
 **/sdk.json
 *.zip
+
+**/layout-backups.json

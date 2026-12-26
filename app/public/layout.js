@@ -1,4 +1,4 @@
-export const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+export const intersects=(a,b)=>a.x<b.x+b.w-1e-6&&a.x+a.w>b.x+1e-6&&a.y<b.y+b.h-1e-6&&a.y+a.h>b.y+1e-6;
 export function rectangle(tile,d){return tile.rect||{x:tile.x/d.columns*10000,y:tile.y/d.rows*10000,w:10000/d.columns,h:10000/d.rows};}
 export function validRectangle(r){return r&&['x','y','w','h'].every(k=>Number.isFinite(r[k]))&&r.x>=0&&r.y>=0&&r.w>=100&&r.h>=100&&r.x+r.w<=10001&&r.y+r.h<=10001;}
 export function fits(r,tiles,d,except){return validRectangle(r)&&!tiles.some(t=>t.id!==except&&intersects(r,rectangle(t,d)));}

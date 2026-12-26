@@ -1,5 +1,35 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.6-008-Test
+
+Automatic tab selection by movement, crew role and operator mode. Four pixel distances show the space to the grid edges while dragging. Editing survives brief focus loss. Fixed browser launch, theme selection and translated section headings.
+
+## 0.8.6-003
+
+The dashboard opens as a view inside the SCDDB main window; browser views remain available. Adjust/Close dashboard are native-only. Closing the overlay uses a separate command and never closes the dashboard. Three palette-based shapes (ring, double ring, radial octagon) offer optional centered readings with bidirectional edge buildup. Removed favourites/recent filters. Overlay background is transparent; grid and hidden tiles appear only while editable. Clickable is renamed Editable. Main logo: logo_scddb.png; project-link logo: logo_projekt1492.png at 64 × 64 px. Tests not run; no publication.
+
+## 0.8.6-002
+
+The dashboard’s Adjust overlay dialog applies fullscreen, always-on-top, clickability and locking immediately to the overlay only. Tile frames, colors and transparency update for action tiles too. Overlay menus are reduced to add tile, grid, adjust/close overlay and tabs. Traffic statistics and data-age labels are removed. A red connection/passphrase notice opens passphrase entry; it applies for the current session. New 180 × 180 px Projekt 1492 logo on the main page. Application and desktop tests were not run.
+
+## 0.8.6-001
+
+Backups restore the original tab or create a new one, with target confirmation. OBS IDs and current OBS flags are retained. Undo/redo preserves later title, color, lock and tab changes. Data age uses local receipt time; the 1–2 second limit matches server expiry. Unrelated settings preserve charts. Saved OBS sources survive deletion of their dashboard tile.
+
+
+## New in 0.8.6
+
+Open a tile’s context menu and choose **Settings → Display and warnings** for compact text, dial, semicircle, vertical bar, sparkline and multiple readings. Title and value scale independently. History spans 10–600 seconds; warning thresholds use hysteresis and cooldown. Each tile can show data age and missing values.
+
+The dashboard toolbar provides Mining, Salvage and Combat templates using existing catalogue fields, tab import/export, layout backups and undo/redo. Multiple selection via the button or Shift-click supports alignment, distribution and shared grid steps. Overlapping changes are rejected atomically. Tablet mode enlarges handles; a long touch opens the tile menu.
+
+Favourites and recently used items are available in the tile editor. Actions show their availability. OBS Tiles supports searching, grouping and sorting by name or creation time. OBS browser sources remain a practical helper for streamers and use the same tile displays.
+
+**Start/Stop recording** saves your telemetry locally as JSON. **Load recording** replays it in the current dashboard; game actions are disabled during playback. The toolbar shows data rate and age of the last frame. Recordings are not uploaded.
+
+Limits: undo/redo retains 20 geometry/tile steps per tab until service restart; up to 20 layout backups persist locally. Recording samples at most twice per second and stops automatically at 7,200 frames or roughly 20 MiB. Templates never invent unavailable SDK fields. Warnings are visual. Live-game, sustained OBS-load and real-tablet tests are still pending.
+
+
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md)
 
 <img src="assets/scddb-logo.png" alt="SCDDB logo" width="240">
@@ -140,3 +170,9 @@ Star Citizen® is a trademark of Cloud Imperium Rights LLC. In-game names and de
 - Three-way All / Sensors / Actions slider directly below categories. Category/element lists filter together; the old action-only checkbox is removed. Sensors retain compatible optional actions; standalone actions are selected directly.
 - Design directly below the title: automatic / manual. Manufacturer list and custom colours appear only for manual selection. Both frame switches share one row.
 - DE/EN/FR updated. New folder structure and adjusted SDK path preserved; personal settings remain under %LOCALAPPDATA%\SCDDB.
+
+
+
+[0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
+
+[0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)

@@ -1,7 +1,5 @@
-# Vérification 0.8.5-beta
+# 0.8.6-003
 
-41 tests automatisés couvrent paramètres, autorisations, traductions, couleurs des fabricants, cadres, recherche intégrale et filtres combinés catégorie/capteurs/actions. Le test gRPC vérifie les actions mobiGlas/carte stellaire réussies, les actions refusées sans changement de visibilité et la réactivation via l’API des paramètres. Les contrôles natifs compilent WinForms/WPF et vérifient les règles des fenêtres, entrées, liens et raccourcis.
-
-Interface vérifiée avec un profil isolé et un serveur gRPC simulé : « freq » trouve la fréquence cardiaque, le filtre Actions contient uniquement des actions, le style automatique masque la sélection manuelle. Une tuile d’action mobiGlas a été enregistrée. DE/EN/FR ont été ouverts ; la recherche française trouve aussi la fréquence cardiaque. Aucune erreur de console du navigateur. Une action mobiGlas externe réussie a masqué la superposition native au premier plan ; Réactiver la superposition dans la fenêtre principale a restauré fenêtre et menu. Un tableau de bord ordinaire du navigateur est resté visible. L’infobulle allemande correspond au texte demandé.
-
-Aucun essai dans Star Citizen en cours de jeu. Les actions externes réussies basculent la visibilité pour la session ; il ne s’agit pas d’un état d’ouverture mobiGlas/carte stellaire transmis par le jeu. Les touches en jeu ne sont pas détectées. L’entrée de la zone de notification est implémentée et compilée ; son menu contextuel n’a pas été vérifié séparément à la main.
+Keine Tests ausgeführt. Nur Kompilierung; Funktionsprüfung durch Chlorex offen.
+No tests run. Compilation only; manual validation remains open.
+Tests non exécutés. Compilation uniquement ; validation manuelle à effectuer.
