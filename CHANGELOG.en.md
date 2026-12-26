@@ -8,6 +8,11 @@ Automatic tab selection by movement, crew role and operator mode. Four pixel dis
 
 ## Unreleased
 
+### Intermediate versions 0.8.6-001 through 0.8.6-007
+
+Added the missing release notes based on Aufgaben.md and README.md. 0.8.6-001 covers restore, undo/redo, load notices and telemetry age. 0.8.6 covers tile rendering, dashboard tools, OBS sources and local recording. 0.8.6-002 covers overlay controls and appearance. 0.8.6-003 covers the dashboard inside the main window and additional tile visualizations. 0.8.6-004 through 0.8.6-007 cover grid and toolbar work, actor and overlay options, project tracking, and fixes for dialogs, warning pulses and tile dragging.
+
+
 ### 0.8.6-003 · local
 
 The dashboard opens as a view inside the SCDDB main window; browser views remain available. Adjust/Close dashboard are native-only. Closing the overlay uses a separate command and never closes the dashboard. Three palette-based shapes (ring, double ring, radial octagon) offer optional centered readings with bidirectional edge buildup. Removed favourites/recent filters. Overlay background is transparent; grid and hidden tiles appear only while editable. Clickable is renamed Editable. Main logo: logo_scddb.png; project-link logo: logo_projekt1492.png at 64 × 64 px. Tests not run; no publication.

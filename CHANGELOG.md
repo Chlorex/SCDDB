@@ -8,6 +8,11 @@ Automatische Tab-Auswahl nach Bewegung, Crew-Rolle und Bedienmodus. Beim Verschi
 
 ## Noch nicht veröffentlicht
 
+### Zwischenversionen 0.8.6-001 bis 0.8.6-007
+
+Die fehlenden Abschnitte wurden aus Aufgaben.md und README.md ergänzt. 0.8.6-001 enthält Wiederherstellung, Undo/Redo, Ladehinweise und Telemetriealter. 0.8.6 beschreibt Kacheldarstellung, Dashboard-Werkzeuge, OBS-Quellen und lokale Aufnahme. 0.8.6-002 dokumentiert Overlay-Einstellungen und Darstellung. 0.8.6-003 dokumentiert das Dashboard im Hauptfenster und zusätzliche Kacheldarstellungen. 0.8.6-004 bis 0.8.6-007 dokumentieren Raster und Werkzeugleiste, Aktor-/Overlay-Anpassungen, Tracking des Projektstands und Fehlerbehebungen bei Dialogen, Warnimpulsen und Verschieben.
+
+
 ### 0.8.6-003 · local
 
 Das Dashboard öffnet als Ansicht im SCDDB-Hauptfenster; Browseransichten bleiben möglich. „Dashboard anpassen“ und „Dashboard schließen“ erscheinen nur nativ. Overlay-Schließen verwendet einen eigenen Befehl und schließt niemals das Dashboard. Drei neue farbschemaabhängige Formen (Ring, Doppelring, Radial-Achteck) bieten einen optional mittigen Wert und beidseitigen Aufbau am Rand. Favoriten-/Zuletzt-verwendet-Filter entfernt. Das Overlay hat einen transparenten Hintergrund; Raster und ausgeblendete Kacheln erscheinen nur im editierbaren Modus. „Anklickbar“ heißt jetzt „Editierbar“. Hauptlogo: logo_scddb.png; Projektlink-Logo: logo_projekt1492.png mit 64 × 64 px. Keine Tests ausgeführt; keine Veröffentlichung.

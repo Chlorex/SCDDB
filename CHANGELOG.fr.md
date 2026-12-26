@@ -8,6 +8,11 @@ Sélection automatique des onglets selon le déplacement, le rôle et le mode op
 
 ## À venir
 
+### Versions intermédiaires 0.8.6-001 à 0.8.6-007
+
+Sections manquantes ajoutées à partir de Aufgaben.md et README.md. 0.8.6-001 couvre la restauration, annuler/rétablir, les avis de chargement et l’âge des données. 0.8.6 décrit l’affichage des tuiles, les outils du tableau de bord, les sources OBS et l’enregistrement local. 0.8.6-002 couvre les commandes et l’apparence de la superposition. 0.8.6-003 décrit le tableau de bord intégré à la fenêtre principale et les nouveaux affichages de tuiles. 0.8.6-004 à 0.8.6-007 couvrent la grille, la barre d’outils, les actions et options de superposition, le suivi du projet et les corrections des dialogues, alertes et déplacements.
+
+
 ### 0.8.6-003 · local
 
 Le tableau de bord s’ouvre dans la fenêtre principale SCDDB ; les vues navigateur restent possibles. Réglage/fermeture du tableau de bord uniquement en mode natif. La fermeture de la superposition utilise une commande séparée. Trois formes liées à la palette (anneau, double anneau, octogone radial), valeur centrale optionnelle et progression bidirectionnelle. Filtres favoris/récents supprimés. Fond transparent ; grille et tuiles masquées visibles uniquement en mode modifiable. Logos : logo_scddb.png en tête, logo_projekt1492.png de 64 × 64 px près du lien projet. Tests non exécutés ; aucune publication.
