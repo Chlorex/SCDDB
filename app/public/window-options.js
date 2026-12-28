@@ -9,13 +9,13 @@ export class WindowOptions{
   try{this.local=JSON.parse(sessionStorage.getItem('scddb-window-options')||'null');}catch{}
   $('#window-options').onclick=()=>document.dispatchEvent(new CustomEvent('open-dashboard-settings'));
   document.addEventListener('open-window-options',()=>{if(!this.value)return;this.controls();$('#window-error').textContent='';$('#window-dialog').showModal();});
-  $('#window-hotkey').onkeydown=e=>{if(e.key==='Tab')return;e.preventDefault();const value=shortcutFromEvent(e);if(value)$('#window-hotkey').value=value;};
+  $('#window-hotkey').onkeydown=e=>{if(e.key==='Tab')return;e.preventDefault();const value=shortcutFromEvent(e);if(value){$('#window-hotkey').value=value;$('#window-error').textContent='';}else if(e.ctrlKey&&e.altKey)$('#window-error').textContent=t('AltGr-Hinweis');};
   $('#window-cancel').onclick=()=>$('#window-dialog').close();
   $('#window-transparency-enabled').onchange=()=>$('#window-transparency-row').hidden=!$('#window-transparency-enabled').checked;
   $('#window-transparency').oninput=()=>$('#window-transparency-value').textContent=$('#window-transparency').value+' %';
   $('#window-form').onsubmit=async e=>{e.preventDefault();const a={autoTabs:$('#window-auto-tabs').checked,gridDots:$('#window-grid-dots').checked,hotkey:$('#window-hotkey').value,transparencyEnabled:$('#window-transparency-enabled').checked,backgroundTransparency:Number($('#window-transparency').value),topmost:this.native&&$('#window-topmost').checked,clickThrough:this.native&&$('#window-click-through').checked};$('#window-save').disabled=true;try{await this.save(a);$('#window-dialog').close();}catch(e){$('#window-error').textContent=t('error.'+e.message);}finally{$('#window-save').disabled=false;}};
   client.onChange(settings=>this.accept(settings));
-  window.chrome?.webview?.addEventListener('message',e=>{if(e.data==='hotkey-unavailable'){$('#dashboard-message').textContent=t('Tastenkombination bereits belegt oder nicht verfügbar');$('#dashboard-message').hidden=false;}if(e.data==='window-recover')this.recover();});
+  window.chrome?.webview?.addEventListener('message',e=>{if(e.data==='hotkey-unavailable'){$('#dashboard-message').textContent=t('Tastenkombination bereits belegt oder nicht verfügbar');$('#dashboard-message').hidden=false;}if(e.data==='window-recover')this.recover();if(e.data==='overlay-hotkey-hidden'||e.data==='overlay-hotkey-visible')this.client.request('/api/settings',{op:'obs-overlay-hotkey',hidden:e.data==='overlay-hotkey-hidden'}).catch(()=>{});});
  }
  overlayTab(selection){if(!selection||!Number.isInteger(selection.revision))return null;if(this.selectionRevision===undefined){this.selectionRevision=selection.revision;return null;}const changed=selection.revision>this.selectionRevision;this.selectionRevision=selection.revision;return changed&&this.isOverlay()?selection.tab:null;}
  sendPresence(active){return this.client.request('/api/settings',{op:'overlay-presence',window:this.instanceId,active}).catch(()=>{});}

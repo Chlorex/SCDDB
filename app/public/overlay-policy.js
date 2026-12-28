@@ -21,12 +21,13 @@ export function automaticTab(dashboards,context){
   ...modes.filter(id=>roles.includes(id)&&id!=='roleUnknown'),
   ...modes.filter(id=>movement.includes(id)&&id!=='motionUnknown'),
   context?.situation,context?.role,...modes].filter(Boolean);
- for(const candidate of candidates){const d=dashboards.find(d=>d.activation===candidate);if(d)return d.id;}
+ for(const candidate of candidates){const d=dashboards.find(d=>(Array.isArray(d.activation)?d.activation.includes(candidate):d.activation===candidate));if(d)return d.id;}
  return null;
 }
 export function overlaySuppressed(context){return context?.menuOpen===true;}
 export function validShortcut(value){return typeof value==='string'&&value.length<=60&&/^(?:(?:Ctrl|Alt|Shift)\+){1,3}(?:[A-Za-z0-9#.,;\/\\\[\]'`=\-]|F(?:[1-9]|1[0-9]|2[0-4])|Space)$/.test(value)&&(/Ctrl\+|Alt\+/.test(value));}
 export function shortcutFromEvent(e){
+ if(e.getModifierState?.('AltGraph')||(e.ctrlKey&&e.altKey))return null;
  const key=e.code.startsWith('Key')?e.code.slice(3):e.code.startsWith('Digit')?e.code.slice(5):e.code==='Space'?'Space':e.key.length===1?e.key:e.code;
  const value=(e.ctrlKey?'Ctrl+':'')+(e.altKey?'Alt+':'')+(e.shiftKey?'Shift+':'')+key;
  return validShortcut(value)?value:null;

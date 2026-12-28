@@ -2,13 +2,13 @@ export const fold=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'
 export function panelAction(name){
  const key=String(name||'').replace(/[_\- .]/g,'').toLowerCase();
  if(['mobiglas','mobiglastoggle','togglemobiglas'].includes(key))return 'mobiglas';
- if(['starmap','mobiglasmap','mobiglasstarmap','togglestarmap'].includes(key))return 'starmap';
+ if(['vstarmap','starmap','mobiglasmap','mobiglasstarmap','togglestarmap'].includes(key))return 'starmap';
  return null;
 }
-export function actionLabel(action,t=x=>x){const panel=panelAction(action.actionName);return panel?t(panel==='mobiglas'?'mobiGlas':'Starmap')+' · '+action.actionName:action.actionName;}
+export function actionLabel(action,t=x=>x){const key='action.'+action.actionName,label=t(key);if(label!==key)return label+' · '+action.actionName;const panel=panelAction(action.actionName);return panel?t(panel==='mobiglas'?'mobiGlas':'Starmap')+' · '+action.actionName:action.actionName;}
 export function catalogueEntries(catalog,actions,fieldLabel=f=>f.label,t=x=>x){
  const sensors=catalog.fields.map(f=>({key:'sensor:'+f.id,kind:'sensors',field:f,categories:[f.category],label:fieldLabel(f),search:[fieldLabel(f),f.label,f.id,f.description||''].join(' ')}));
- const actors=actions.map(a=>({key:'actor:'+a.actionName,kind:'actors',action:a,categories:['action:'+a.category,...catalog.fields.filter(f=>f.action===a.actionName).map(f=>f.category)],label:actionLabel(a,t),search:[a.actionName,a.category,actionLabel(a,t),...catalog.fields.filter(f=>f.action===a.actionName).flatMap(f=>[fieldLabel(f),f.label,f.id,f.description||'']),panelAction(a.actionName)==='starmap'?'Starmap Sternenkarte Star map carte stellaire':''].join(' ')}));
+ const actors=actions.map(a=>({key:'actor:'+a.actionName,kind:'actors',action:a,categories:['action:'+a.category,...catalog.fields.filter(f=>f.action===a.actionName).map(f=>f.category)],label:actionLabel(a,t),search:[a.actionName,a.category,actionLabel(a,t),...['de','en','fr'].map(lang=>t('action.'+a.actionName,{},lang)),...catalog.fields.filter(f=>f.action===a.actionName).flatMap(f=>[fieldLabel(f),f.label,f.id,f.description||'']),panelAction(a.actionName)==='starmap'?'Starmap Sternenkarte Star map carte stellaire':''].join(' ')}));
  return [...sensors,...actors];
 }
 export function filterEntries(entries,{mode='all',category='all',query=''}={}){

@@ -4,10 +4,11 @@ namespace SCDDB {
         private static void Check(bool condition) { if(!condition)throw new Exception("Desktop policy regression"); }
         private static int Main() {
             var transparent=new DashboardAppearance{TransparencyEnabled=true,Transparency=100,Topmost=true,ClickThrough=false};Check(DashboardAppearance.SurfaceAlpha(transparent)==1);transparent.ClickThrough=true;Check(DashboardAppearance.SurfaceAlpha(transparent)==0);transparent.Transparency=50;Check(DashboardAppearance.SurfaceAlpha(transparent)==128);
-            Check(Policy.IsExternal("http://discord.projekt1492.de/"));Check(Policy.IsExternal("https://discord.projekt1492.de/"));Check(!Policy.IsExternal("http://discord.projekt1492.de.evil.example/"));Check(!Policy.IsExternal("http://github.com/"));
+            Check(!Policy.IsExternal("http://discord.projekt1492.de/"));Check(Policy.IsExternal("https://discord.projekt1492.de/"));Check(!Policy.IsExternal("http://discord.projekt1492.de.evil.example/"));Check(!Policy.IsExternal("http://github.com/"));
             uint modifiers,key;
+            Check(OverlayHotkeys.Parse("Ctrl+A",out modifiers,out key)&&modifiers==2&&key==65);Check(OverlayHotkeys.Parse("Ctrl+a",out modifiers,out key)&&modifiers==2&&key==65);
             Check(OverlayHotkeys.Parse("Ctrl+Shift+#",out modifiers,out key)&&modifiers==6&&key>0);
-            Check(OverlayHotkeys.Parse("Ctrl+Alt+F9",out modifiers,out key)&&modifiers==3&&key==120);
+            Check(!OverlayHotkeys.Parse("Ctrl+Alt+F9",out modifiers,out key));Check(OverlayHotkeys.Parse("Ctrl+F9",out modifiers,out key)&&modifiers==2&&key==120);Check(Policy.HasQuery(new Uri("http://127.0.0.1/?tab=mine&embedded=1"),"embedded","1"));Check(!Policy.HasQuery(new Uri("http://127.0.0.1/?notembedded=1"),"embedded","1"));
             foreach(var shortcut in new[]{"A","Shift+A","Ctrl+F25","Ctrl+Enter","Ctrl+"})Check(!OverlayHotkeys.Parse(shortcut,out modifiers,out key));
             var token=new string('a',64);
             Check(Policy.IsSession("http://127.0.0.1:29420/#"+token,29420));
@@ -18,6 +19,8 @@ namespace SCDDB {
             NativeText.Language="fr";Check(NativeText.T("Öffnen")=="Ouvrir");Check(NativeText.T("Beenden")=="Quitter");NativeText.Language="en";Check(NativeText.T("Schließen")=="Close");NativeText.Language="de";
             var appearance=DashboardAppearance.Read(new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>("{\"dashboardAppearance\":{\"backgroundTransparency\":65,\"topmost\":true,\"clickThrough\":true}}"));Check(appearance.Transparency==65&&appearance.Topmost&&appearance.ClickThrough);var defaults=DashboardAppearance.Read(null);Check(defaults.Transparency==0&&!defaults.Topmost&&!defaults.ClickThrough);
             var legacy=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>("{\"dashboardAppearance\":{\"backgroundTransparency\":65,\"topmost\":true,\"clickThrough\":true}}");var normal=DashboardAppearance.ReadWindow(legacy,"window-1");Check(!normal.ClickThrough&&!normal.Topmost&&normal.TransparencyEnabled);var separate=new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string,object>>("{\"dashboardWindowPreferences\":{\"window-1\":{\"transparencyEnabled\":true,\"backgroundTransparency\":80,\"topmost\":true,\"clickThrough\":true},\"window-2\":{\"transparencyEnabled\":false,\"backgroundTransparency\":20,\"topmost\":false,\"clickThrough\":false}}}");Check(DashboardAppearance.ReadWindow(separate,"window-1").ClickThrough);Check(!DashboardAppearance.ReadWindow(separate,"window-2").ClickThrough);
+            foreach(object value in new object[]{55,55.0,55m}){var values=new System.Collections.Generic.Dictionary<string,object>();values["backgroundTransparency"]=value;Check(DashboardAppearance.From(values).Transparency==55);}Check(!DashboardAppearance.ReadWindow(null,"window-1").ClickThrough);
+            NativeText.Language="fr";using(var dialog=new CloseChoice(null)){dialog.PerformLayout();Check(dialog.AutoSize&&dialog.MinimumSize.Height>=210);}NativeText.Language="de";
             Console.WriteLine("Desktop: session origin, token, external navigation and PayPal recipient checks passed.");
             return 0;
         }

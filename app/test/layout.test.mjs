@@ -43,3 +43,15 @@ test('free layout persists geometry, prevents overlap and respects tab and tile 
  const restored=new SettingsStore(dir);d=restored.value.dashboards[0];assert.equal(restored.value.globalTheme,'drake');assert.equal(restored.value.multiDashboard,true);assert.equal(d.gridSize,100);assert.equal(d.tiles[0].source,source);assert.equal(d.tiles[0].rect.w,1250);assert.equal(validRectangle({x:0,y:0,w:NaN,h:100}),false);
  }finally{assert.equal(path.dirname(dir),os.tmpdir());fs.rmSync(dir,{recursive:true});}
 });
+
+test('layout rejects overflow and clamps invalid geometry without division by zero',()=>{
+ assert.equal(validRectangle({x:1,y:0,w:10000,h:1000}),false);
+ for(const dimensions of [[0,1000],[1000,0],[0,0]]){
+  const r=snapRectangle({x:-10,y:11000,w:-1,h:20000},...dimensions,20,false);
+  assert.ok(validRectangle(r));assert.ok(Object.values(r).every(Number.isFinite));
+ }
+ const tiles=[{id:'far',rect:{x:2600,y:0,w:1000,h:1000}},{id:'near',rect:{x:2500,y:0,w:1000,h:1000}}];
+ const r={x:1400,y:0,w:1000,h:1000};
+ assert.deepEqual(dockRectangle(r,tiles,{},'self',1000,1000,30,false),dockRectangle(r,[...tiles].reverse(),{},'self',1000,1000,30,false));
+ assert.equal(dockRectangle(r,tiles,{},'self',1000,1000,30,false).x,1500);
+});

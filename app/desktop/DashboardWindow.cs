@@ -26,6 +26,7 @@ namespace SCDDB {
   private readonly CoreWebView2Environment environment;
   private readonly System.Windows.Forms.Timer timer;
   private string signature;
+  private DateTime appearanceWritten=DateTime.MinValue;private long appearanceLength=-1;
   private DashboardAppearance options=new DashboardAppearance();
   private bool fullScreen,initialized,recoveryRequested,manuallyHidden,gameSuppressed,focusSuppressed;
   private string registeredShortcut;
@@ -42,14 +43,14 @@ namespace SCDDB {
   [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int width,int height,uint flags);
   internal DashboardWindow(string url,int localPort,CoreWebView2Environment shared,Icon icon,string key="window-1",bool overlay=false) {
    WindowKey=key;overlayWindow=overlay;address=url+(url.Contains("?")?"&":"?")+"window="+Uri.EscapeDataString(key)+(overlay?"&overlay=1":"");port=localPort;environment=shared;
-   var directory=Environment.GetEnvironmentVariable("SCDDB_DATA")??Environment.GetEnvironmentVariable("CITIZEN_HUD_DATA")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SCDDB");
+   var directory=Policy.DataDirectory();
    settingsFile=Path.Combine(directory,"display-settings.json");
    window=new W.Window {Width=1440,Height=960,MinWidth=640,MinHeight=480,WindowStartupLocation=overlay?W.WindowStartupLocation.Manual:W.WindowStartupLocation.CenterScreen,WindowStyle=W.WindowStyle.None,AllowsTransparency=true,ResizeMode=W.ResizeMode.CanResizeWithGrip,UseLayoutRounding=true};
    window.Icon=I.Imaging.CreateBitmapSourceFromHIcon(icon.Handle,W.Int32Rect.Empty,System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
    grid=new C.Grid();chromeRow=new C.RowDefinition{Height=new W.GridLength(30)};grid.RowDefinitions.Add(chromeRow);grid.RowDefinitions.Add(new C.RowDefinition{Height=new W.GridLength(1,W.GridUnitType.Star)});window.Content=grid;
    var chrome=new C.Grid{Background=new M.SolidColorBrush(M.Color.FromRgb(8,25,32))};chrome.ColumnDefinitions.Add(new C.ColumnDefinition{Width=new W.GridLength(1,W.GridUnitType.Star)});
    caption=new C.TextBlock{Foreground=M.Brushes.White,VerticalAlignment=W.VerticalAlignment.Center,Margin=new W.Thickness(10,0,0,0)};
-   caption.MouseLeftButtonDown+=(sender,e)=>{if(e.ClickCount==2)window.WindowState=window.WindowState==W.WindowState.Maximized?W.WindowState.Normal:W.WindowState.Maximized;else window.DragMove();};chrome.Children.Add(caption);
+   caption.MouseLeftButtonDown+=(sender,e)=>{if(e.ClickCount==2)window.WindowState=window.WindowState==W.WindowState.Maximized?W.WindowState.Normal:W.WindowState.Maximized;else if(e.ButtonState==System.Windows.Input.MouseButtonState.Pressed)window.DragMove();};chrome.Children.Add(caption);
    AddChromeButton(chrome,"—",()=>window.WindowState=W.WindowState.Minimized);AddChromeButton(chrome,"□",()=>window.WindowState=window.WindowState==W.WindowState.Maximized?W.WindowState.Normal:W.WindowState.Maximized);AddChromeButton(chrome,"×",Close);
    grid.Children.Add(chrome);
    web=new WebView2CompositionControl{DefaultBackgroundColor=Color.Transparent};C.Grid.SetRow(web,1);grid.Children.Add(web);
@@ -62,7 +63,7 @@ namespace SCDDB {
     await web.EnsureCoreWebView2Async(environment);if(IsDisposed)return;
     web.CoreWebView2.Settings.AreDevToolsEnabled=false;web.CoreWebView2.Settings.AreDefaultContextMenusEnabled=false;
     web.CoreWebView2.NavigationStarting+=(sender,e)=>{if(e.Uri!="about:blank"&&!Policy.IsLocal(e.Uri,port))e.Cancel=true;};
-    web.CoreWebView2.NavigationCompleted+=(sender,e)=>{if(e.IsSuccess&&!IsDisposed){registeredShortcut=null;signature=null;RefreshAppearance();}};
+    web.CoreWebView2.NavigationCompleted+=(sender,e)=>{if(e.IsSuccess&&!IsDisposed){registeredShortcut=null;signature=null;RefreshAppearance();PublishOverlayHotkey();}};
     web.CoreWebView2.NewWindowRequested+=(sender,e)=>{e.Handled=true;if(e.IsUserInitiated&&Policy.IsExternal(e.Uri))try{Process.Start(new ProcessStartInfo(e.Uri){UseShellExecute=true});}catch{}};
     web.CoreWebView2.WebMessageReceived+=(sender,e)=>{if(!Policy.IsLocal(e.Source,port)||new Uri(e.Source).AbsolutePath!="/dashboard")return;string value;try{value=e.TryGetWebMessageAsString();}catch{return;}if(value=="window-reactivate")PresentInteractive(false);else if(value=="overlay-suppress-on")SuppressGame(true);else if(value=="overlay-suppress-off")SuppressGame(false);else if(value=="overlay-close")Close();else if(value=="overlay-toggle")ToggleOverlay();else if(value=="fullscreen")ToggleFullScreen();else if(value=="language:de"||value=="language:en"||value=="language:fr"){if(LanguageChanged!=null)LanguageChanged();RefreshLanguage();}};
     web.CoreWebView2.Navigate(address);
@@ -78,8 +79,10 @@ namespace SCDDB {
   internal bool ConfirmAdditionalWindow(){return W.MessageBox.Show(window,NativeText.T("Neues Dashboard-Fenster öffnen? Nein öffnet das vorhandene Fenster."),"SCDDB",W.MessageBoxButton.YesNo,W.MessageBoxImage.Question)==W.MessageBoxResult.Yes;}
   internal void Show(){if(IsDisposed)return;if(overlayWindow&&!positionedOnPrimary){var bounds=System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;window.Left=bounds.Left+Math.Max(0,(bounds.Width-window.Width)/2);window.Top=bounds.Top+Math.Max(0,(bounds.Height-window.Height)/2);positionedOnPrimary=true;}window.ShowActivated=!options.ClickThrough;window.Show();ApplyVisibility();}
   internal void PresentInteractive(){PresentInteractive(true);}
-  private void PresentInteractive(bool notify){manuallyHidden=false;gameSuppressed=false;recoveryRequested=true;signature=null;RefreshAppearance();Show();if(window.WindowState==W.WindowState.Minimized)window.WindowState=W.WindowState.Normal;window.Activate();if(notify&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString("window-recover");}
-  internal void ToggleOverlay(){manuallyHidden=!manuallyHidden;ApplyVisibility();}
+  private void PresentInteractive(bool notify){manuallyHidden=false;PublishOverlayHotkey();gameSuppressed=false;recoveryRequested=true;signature=null;RefreshAppearance();Show();if(window.WindowState==W.WindowState.Minimized)window.WindowState=W.WindowState.Normal;window.Activate();if(notify&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString("window-recover");}
+  private void PublishOverlayHotkey(){if(overlayWindow&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString(manuallyHidden?"overlay-hotkey-hidden":"overlay-hotkey-visible");}
+  internal void NotifyHotkeyUnavailable(){if(web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString("hotkey-unavailable");}
+  internal void ToggleOverlay(){manuallyHidden=!manuallyHidden;ApplyVisibility();PublishOverlayHotkey();}
   private void ApplyVisibility(){if(IsDisposed)return;bool hidden=manuallyHidden||(options.ClickThrough&&!recoveryRequested&&(gameSuppressed||focusSuppressed));window.Opacity=hidden?0:1;window.ShowInTaskbar=!hidden;ApplyNativeStyles();}
   private void SuppressGame(bool value){gameSuppressed=value&&(options.Topmost||options.ClickThrough||options.TransparencyEnabled);ApplyVisibility();}
   internal void SetGameFocus(bool active){bool next=overlayWindow&&!active&&!recoveryRequested;if(next==focusSuppressed)return;focusSuppressed=next;ApplyVisibility();}
@@ -88,8 +91,8 @@ namespace SCDDB {
   public void Dispose(){Close();timer.Dispose();}
   internal void RefreshLanguage(){window.Title=overlayWindow?"SCDDB - Overlay":"SCDDB - Dashboard";caption.Text=window.Title;}
   private void RefreshAppearance(){try{
-   var text=File.Exists(settingsFile)?DashboardAppearance.ReadText(settingsFile):"{}";if(text==signature)return;
-   var root=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(text);options=DashboardAppearance.ReadWindow(root,WindowKey);object savedWindows,savedPreference;var preferences=root!=null&&root.TryGetValue("dashboardWindowPreferences",out savedWindows)?savedWindows as Dictionary<string,object>:null;var serializer=new JavaScriptSerializer();string preferenceText=preferences!=null&&preferences.TryGetValue(WindowKey,out savedPreference)?serializer.Serialize(savedPreference):"";if(overlayWindow&&!overlayPreferenceInitialized){overlayPreferenceInitialized=true;overlayDefaultsPending=true;overlayPreferenceSignature=preferenceText;}else if(overlayWindow&&preferenceText!=overlayPreferenceSignature)overlayDefaultsPending=false;if(overlayWindow&&overlayDefaultsPending){options.Topmost=true;options.TransparencyEnabled=true;options.Transparency=55;options.ClickThrough=false;}
+   var info=new FileInfo(settingsFile);if(signature!=null&&info.Exists&&appearanceWritten==info.LastWriteTimeUtc&&appearanceLength==info.Length)return;var text=info.Exists?DashboardAppearance.ReadText(settingsFile):"{}";if(text==signature)return;
+   var root=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(text);options=DashboardAppearance.ReadWindow(root,WindowKey);object savedWindows,savedPreference;var preferences=root!=null&&root.TryGetValue("dashboardWindowPreferences",out savedWindows)?savedWindows as Dictionary<string,object>:null;var serializer=new JavaScriptSerializer();string preferenceText=preferences!=null&&preferences.TryGetValue(WindowKey,out savedPreference)?serializer.Serialize(savedPreference):"";if(overlayWindow&&!overlayPreferenceInitialized){overlayPreferenceInitialized=true;overlayDefaultsPending=true;overlayPreferenceSignature=preferenceText;}else if(overlayWindow&&preferenceText!=overlayPreferenceSignature)overlayDefaultsPending=false;if(overlayWindow&&overlayDefaultsPending){options.Topmost=true;options.TransparencyEnabled=true;options.Transparency=100;options.ClickThrough=false;}
    object overlayRaw;if(overlayWindow&&root!=null&&root.TryGetValue("overlayPresentation",out overlayRaw)){var control=overlayRaw as Dictionary<string,object>;object value;if(control!=null){if(control.TryGetValue("topmost",out value)&&value is bool)options.Topmost=(bool)value;if(control.TryGetValue("clickable",out value)&&value is bool)options.ClickThrough=!(bool)value;if(control.TryGetValue("fullscreen",out value)&&value is bool&&web.CoreWebView2!=null&&(bool)value!=fullScreen)ToggleFullScreen();}}
    if(overlayWindow){options.TransparencyEnabled=true;options.Transparency=100;}
    if(recoveryRequested){if(!options.ClickThrough)recoveryRequested=false;options.ClickThrough=false;}
@@ -103,20 +106,21 @@ namespace SCDDB {
    string wanted=options.Topmost||options.ClickThrough||options.TransparencyEnabled?options.Hotkey:null;
    if(registeredShortcut!=wanted){OverlayHotkeys.Remove(this);registeredShortcut=wanted;if(wanted!=null&&!OverlayHotkeys.Add(this,wanted)&&web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString("hotkey-unavailable");}
    if(wanted==null){manuallyHidden=false;gameSuppressed=false;}
-   signature=text;ApplyVisibility();
+   signature=text;if(info.Exists){appearanceWritten=info.LastWriteTimeUtc;appearanceLength=info.Length;}ApplyVisibility();
   }catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}}
-  private void ApplyNativeStyles(){var handle=new I.WindowInteropHelper(window).Handle;if(handle==IntPtr.Zero)return;long previous=GetWindowLongPtr(handle,-20).ToInt64(),style=previous&~(0x20L|0x08000000L);if(options.ClickThrough||manuallyHidden||(options.ClickThrough&&!recoveryRequested&&(gameSuppressed||focusSuppressed)))style|=0x20L|0x08000000L;if(style!=previous)SetWindowLongPtr(handle,-20,new IntPtr(style));if(((previous&8)!=0)!=options.Topmost)SetWindowPos(handle,new IntPtr(options.Topmost?-1:-2),0,0,0,0,0x0013);}
+  private void ApplyNativeStyles(){var handle=new I.WindowInteropHelper(window).Handle;if(handle==IntPtr.Zero)return;long previous=GetWindowLongPtr(handle,-20).ToInt64(),style=previous&~(0x20L|0x08000000L);if(options.ClickThrough||manuallyHidden)style|=0x20L|0x08000000L;if(style!=previous)SetWindowLongPtr(handle,-20,new IntPtr(style));if(((previous&8)!=0)!=options.Topmost)SetWindowPos(handle,new IntPtr(options.Topmost?-1:-2),0,0,0,0,0x0013);}
   private IntPtr Hook(IntPtr h,int message,IntPtr w,IntPtr l,ref bool handled){
    if(message==0x0084&&!options.ClickThrough&&!fullScreen&&window.WindowState==W.WindowState.Normal){long value=l.ToInt64();var point=window.PointFromScreen(new W.Point((short)(value&0xffff),(short)((value>>16)&0xffff)));bool left=point.X<6,right=point.X>window.ActualWidth-6,top=point.Y<6,bottom=point.Y>window.ActualHeight-6;int hit=top?(left?13:right?14:12):bottom?(left?16:right?17:15):left?10:right?11:0;if(hit!=0){handled=true;return new IntPtr(hit);}}
    return IntPtr.Zero;
   }
-  private void ToggleFullScreen(){if(!fullScreen){previousBounds=new W.Rect(window.Left,window.Top,window.Width,window.Height);previousState=window.WindowState;window.WindowState=W.WindowState.Normal;window.WindowState=W.WindowState.Maximized;fullScreen=true;}else{window.WindowState=W.WindowState.Normal;window.Left=previousBounds.Left;window.Top=previousBounds.Top;window.Width=previousBounds.Width;window.Height=previousBounds.Height;window.WindowState=previousState;fullScreen=false;}chromeRow.Height=new W.GridLength(fullScreen||options.ClickThrough?0:30);web.CoreWebView2.PostWebMessageAsString(fullScreen?"fullscreen-on":"fullscreen-off");}
+  private void ToggleFullScreen(){if(!fullScreen){previousBounds=new W.Rect(window.Left,window.Top,window.Width,window.Height);previousState=window.WindowState;window.WindowState=W.WindowState.Normal;var handle=new I.WindowInteropHelper(window).Handle;var screen=System.Windows.Forms.Screen.FromHandle(handle);var source=W.PresentationSource.FromVisual(window);var transform=source!=null&&source.CompositionTarget!=null?source.CompositionTarget.TransformFromDevice:M.Matrix.Identity;var topLeft=transform.Transform(new W.Point(screen.Bounds.Left,screen.Bounds.Top));var bottomRight=transform.Transform(new W.Point(screen.Bounds.Right,screen.Bounds.Bottom));window.Left=topLeft.X;window.Top=topLeft.Y;window.Width=bottomRight.X-topLeft.X;window.Height=bottomRight.Y-topLeft.Y;fullScreen=true;}else{window.WindowState=W.WindowState.Normal;window.Left=previousBounds.Left;window.Top=previousBounds.Top;window.Width=previousBounds.Width;window.Height=previousBounds.Height;window.WindowState=previousState;fullScreen=false;}chromeRow.Height=new W.GridLength(fullScreen||options.ClickThrough?0:30);if(web.CoreWebView2!=null)web.CoreWebView2.PostWebMessageAsString(fullScreen?"fullscreen-on":"fullscreen-off");}
  }
  internal sealed class DashboardAppearance {
   internal static byte SurfaceAlpha(DashboardAppearance a){int alpha=(int)Math.Round((100-(a.TransparencyEnabled?a.Transparency:0))*255.0/100);return (byte)Math.Max(a.ClickThrough?0:1,Math.Min(255,alpha));}
   internal static string ReadText(string file){using(var input=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))using(var reader=new StreamReader(input))return reader.ReadToEnd();}
   internal int Transparency;internal bool TransparencyEnabled,Topmost,ClickThrough;internal string Hotkey="Ctrl+Shift+#";
-  internal static DashboardAppearance From(Dictionary<string,object> values){var result=new DashboardAppearance();object raw;if(values==null)return result;if(values.TryGetValue("backgroundTransparency",out raw)&&raw is int)result.Transparency=Math.Max(0,Math.Min(100,(int)raw));result.TransparencyEnabled=values.TryGetValue("transparencyEnabled",out raw)&&raw is bool?(bool)raw:result.Transparency>0;if(values.TryGetValue("topmost",out raw)&&raw is bool)result.Topmost=(bool)raw;if(values.TryGetValue("clickThrough",out raw)&&raw is bool)result.ClickThrough=(bool)raw;if(values.TryGetValue("hotkey",out raw)&&raw is string)result.Hotkey=(string)raw;return result;}
+  private static int TransparencyValue(object value){double number=Convert.ToDouble(value);return Double.IsNaN(number)?0:(int)Math.Round(Math.Max(0,Math.Min(100,number)));}
+  internal static DashboardAppearance From(Dictionary<string,object> values){var result=new DashboardAppearance();object raw;if(values==null)return result;if(values.TryGetValue("backgroundTransparency",out raw)&&(raw is int||raw is double||raw is decimal))result.Transparency=TransparencyValue(raw);result.TransparencyEnabled=values.TryGetValue("transparencyEnabled",out raw)&&raw is bool?(bool)raw:result.Transparency>0;if(values.TryGetValue("topmost",out raw)&&raw is bool)result.Topmost=(bool)raw;if(values.TryGetValue("clickThrough",out raw)&&raw is bool)result.ClickThrough=(bool)raw;if(values.TryGetValue("hotkey",out raw)&&raw is string)result.Hotkey=(string)raw;return result;}
   internal static DashboardAppearance Read(Dictionary<string,object> root){object raw;return From(root!=null&&root.TryGetValue("dashboardAppearance",out raw)?raw as Dictionary<string,object>:null);}
   internal static DashboardAppearance ReadWindow(Dictionary<string,object> root,string key){object raw;var windows=root!=null&&root.TryGetValue("dashboardWindowPreferences",out raw)?raw as Dictionary<string,object>:null;if(windows!=null&&windows.TryGetValue(key,out raw))return From(raw as Dictionary<string,object>);var result=Read(root);result.Topmost=false;result.ClickThrough=false;return result;}
   internal static Color Panel(string theme){switch(theme){case "day":return ColorTranslator.FromHtml("#F4F9FC");case "night":return ColorTranslator.FromHtml("#060A0E");case "accessible":return ColorTranslator.FromHtml("#111B28");case "rsi":return ColorTranslator.FromHtml("#081920");case "drake":return ColorTranslator.FromHtml("#1A2119");case "aegis":return ColorTranslator.FromHtml("#171C23");case "anvil":return ColorTranslator.FromHtml("#18201A");case "origin":return ColorTranslator.FromHtml("#182027");case "misc":return ColorTranslator.FromHtml("#18232A");case "crusader":return ColorTranslator.FromHtml("#11213B");case "argo":return ColorTranslator.FromHtml("#201B18");case "uee":return ColorTranslator.FromHtml("#101C35");case "ninetails":return ColorTranslator.FromHtml("#201329");default:return ColorTranslator.FromHtml("#061312");}}
@@ -124,30 +128,32 @@ namespace SCDDB {
  // One message-only HWND owns each shortcut once, shared by matching windows.
  // This remains available while the game has focus and while an overlay is hidden.
  internal sealed class OverlayHotkeys:System.Windows.Forms.NativeWindow {
-  private sealed class Binding {internal int Id;internal string Text;internal List<DashboardWindow> Windows=new List<DashboardWindow>();}
+  private sealed class Binding {internal int Id;internal uint Modifiers,Key;internal string Text;internal System.Diagnostics.Process Helper;internal List<DashboardWindow> Windows=new List<DashboardWindow>();}
   private static OverlayHotkeys instance;
   private readonly Dictionary<string,Binding> bindings=new Dictionary<string,Binding>();
   private int nextId=1;
+  private readonly System.Windows.Forms.Timer helperWatch=new System.Windows.Forms.Timer();
+  [DllImport("user32.dll")]static extern bool PostMessage(IntPtr h,int message,IntPtr w,IntPtr l);
   [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr h,int id,uint modifiers,uint key);
   [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr h,int id);
   [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern short VkKeyScan(char ch);
-  private OverlayHotkeys(){CreateHandle(new System.Windows.Forms.CreateParams{Caption="SCDDB overlay shortcuts",Parent=new IntPtr(-3)});}
+  private OverlayHotkeys(){CreateHandle(new System.Windows.Forms.CreateParams{Caption="SCDDB overlay shortcuts",Parent=new IntPtr(-3)});helperWatch.Interval=1000;helperWatch.Tick+=(sender,e)=>{foreach(var b in bindings.Values){if(b.Helper==null)continue;try{if(!b.Helper.HasExited)continue;}catch(InvalidOperationException){}b.Helper.Dispose();b.Helper=null;if(!RegisterHotKey(Handle,b.Id,b.Modifiers|0x4000,b.Key))foreach(var w in b.Windows.ToArray())w.NotifyHotkeyUnavailable();}};helperWatch.Start();}
   internal static bool Parse(string text,out uint modifiers,out uint key){
    modifiers=0;key=0;if(String.IsNullOrEmpty(text)||text.Length>60)return false;
    var parts=text.Split('+');for(int i=0;i<parts.Length-1;i++){switch(parts[i]){case "Ctrl":modifiers|=2;break;case "Shift":modifiers|=4;break;case "Alt":modifiers|=1;break;default:return false;}}
-   if((modifiers&3)==0)return false;string last=parts[parts.Length-1];int f;
+   if((modifiers&3)==0||(modifiers&3)==3)return false;string last=parts[parts.Length-1];int f;
    if(last=="Space")key=32;else if(last.StartsWith("F")&&Int32.TryParse(last.Substring(1),out f)&&f>=1&&f<=24)key=(uint)(111+f);
-   else if(last.Length==1){short scan=VkKeyScan(last[0]);if(scan==-1)return false;key=(uint)(scan&255);}else return false;
-   return true;
+   else if(last.Length==1){short scan=VkKeyScan(Char.IsLetter(last[0])?Char.ToUpperInvariant(last[0]):last[0]);if(scan==-1)return false;key=(uint)(scan&255);uint required=Char.IsLetterOrDigit(last[0])?0:(uint)((scan>>8)&7);if((required&1)!=0)modifiers|=4;if((required&2)!=0)modifiers|=2;if((required&4)!=0)modifiers|=1;}else return false;
+   return (modifiers&3)!=3;
   }
   internal static bool Add(DashboardWindow owner,string text){
    uint modifiers,key;if(!Parse(text,out modifiers,out key))return false;
    if(instance==null)instance=new OverlayHotkeys();string signature=modifiers+":"+key;Binding b;
-   if(!instance.bindings.TryGetValue(signature,out b)){b=new Binding{Id=instance.nextId++,Text=text};if(!RegisterHotKey(instance.Handle,b.Id,modifiers|0x4000,key))return false;instance.bindings.Add(signature,b);}
+   if(!instance.bindings.TryGetValue(signature,out b)){b=new Binding{Id=instance.nextId++,Text=text,Modifiers=modifiers,Key=key};if(!RegisterHotKey(instance.Handle,b.Id,modifiers|0x4000,key))return false;instance.bindings.Add(signature,b);if(Environment.GetEnvironmentVariable("SCDDB_HOTKEY_MODE")!="legacy"){try{var binding=b;var ownerWindow=instance;var process=new System.Diagnostics.Process();process.StartInfo=new System.Diagnostics.ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location,"--hotkey-helper "+System.Diagnostics.Process.GetCurrentProcess().Id+" "+modifiers+" "+key){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};process.OutputDataReceived+=(sender,e)=>{if(e.Data=="toggle"&&ownerWindow.Handle!=IntPtr.Zero)PostMessage(ownerWindow.Handle,0x8001,new IntPtr(binding.Id),IntPtr.Zero);};if(process.Start()){b.Helper=process;process.BeginOutputReadLine();UnregisterHotKey(instance.Handle,b.Id);}else process.Dispose();}catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}}}
    if(!b.Windows.Contains(owner))b.Windows.Add(owner);return true;
   }
-  internal static void Remove(DashboardWindow owner){if(instance==null)return;foreach(var entry in new List<KeyValuePair<string,Binding>>(instance.bindings)){entry.Value.Windows.Remove(owner);if(entry.Value.Windows.Count==0){UnregisterHotKey(instance.Handle,entry.Value.Id);instance.bindings.Remove(entry.Key);}}}
-  protected override void WndProc(ref System.Windows.Forms.Message m){if(m.Msg==0x0312){foreach(var b in bindings.Values)if(b.Id==m.WParam.ToInt32()){foreach(var w in b.Windows.ToArray())if(!w.IsDisposed)w.ToggleOverlay();break;}}base.WndProc(ref m);}
+  internal static void Remove(DashboardWindow owner){if(instance==null)return;foreach(var entry in new List<KeyValuePair<string,Binding>>(instance.bindings)){entry.Value.Windows.Remove(owner);if(entry.Value.Windows.Count==0){if(entry.Value.Helper!=null){try{if(!entry.Value.Helper.HasExited)entry.Value.Helper.Kill();}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}entry.Value.Helper.Dispose();}UnregisterHotKey(instance.Handle,entry.Value.Id);instance.bindings.Remove(entry.Key);}}if(instance.bindings.Count==0){instance.helperWatch.Stop();instance.helperWatch.Dispose();instance.DestroyHandle();instance=null;}}
+  protected override void WndProc(ref System.Windows.Forms.Message m){if(m.Msg==0x0312||m.Msg==0x8001){foreach(var b in bindings.Values)if(b.Id==m.WParam.ToInt32()){foreach(var w in b.Windows.ToArray())if(!w.IsDisposed)w.ToggleOverlay();break;}}base.WndProc(ref m);}
  }
 
 }

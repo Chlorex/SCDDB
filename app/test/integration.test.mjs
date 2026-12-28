@@ -45,12 +45,12 @@ test('real gRPC serialization, auth, SSE, missing values, demo and shutdown', { 
   assert.equal((await fetch(base+'/overlay-policy.js')).status,200);
   assert.equal((await fetch(base+'/tile-presentation.js')).status,200);
   const projectLogo=await fetch(base+'/branding/projekt1492.jpeg');assert.equal(projectLogo.status,200);assert.equal(projectLogo.headers.get('content-type'),'image/jpeg');
-  assert.match(page,/http:\/\/discord\.projekt1492\.de\//);assert.match(page,/branding\/projekt1492\.jpeg/);assert.doesNotMatch(page,/by Chlorex/);
+  assert.match(page,/https:\/\/discord\.projekt1492\.de\//);assert.match(page,/branding\/logo_projekt1492\.png/);assert.doesNotMatch(page,/by Chlorex/);
   assert.match(page, /SC<span>DDB<\/span>/);assert.match(page,/Cloud Imperium Rights LLC/);
   assert.match(page, /action="https:\/\/www.paypal.com\/donate"/);
   assert.match(page, /name="hosted_button_id" value="UEJWNQLDVGCX2"/);
   assert.ok(page.indexOf('class="version"')<page.indexOf('id="donation"'));
-  assert.ok(page.indexOf('03.1 / OBS-LINK')<page.indexOf('03.2 / OVERLAY-FARBEN'));
+  assert.ok(page.indexOf('04.1 / OBS-LINK')<page.indexOf('04.2 / OVERLAY-FARBEN'));
   assert.match(page,/id="background-transparency"[^>]*value="50"/);
   const overlay=await fetch(base+'/overlay?field=actor.vitals.heartRate&history=1&transparency=50').then(r=>r.text());
   assert.doesNotMatch(overlay,/PROJEKT1492\.DE \/ CHLOREX|SC \/ LIVE/);

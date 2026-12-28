@@ -7,7 +7,7 @@ test('presence validates IDs, caps windows, expires and stops scheduling when em
  for(const [key,active]of [['bad',true],['-'.repeat(36),true],[id(1),'yes']])assert.throws(()=>presence.update(key,active),/appearance/);
  assert.equal(timer,null);for(let i=0;i<128;i++)presence.update(id(i),true);assert.equal(presence.available(),true);assert.equal(timer.delay,9000);assert.throws(()=>presence.update(id(128),true),/capacity/);
  presence.update(id(1),true);presence.update(id(1),false);presence.update(id(128),true);assert.equal(presence.windows.size,128);
- now=9000;timer.fn();assert.equal(presence.available(),false);assert.equal(timer,null);assert.equal(presence.windows.size,0);assert.ok(changes>128);
+ now=9000;timer.fn();assert.equal(presence.available(),false);assert.equal(timer,null);assert.equal(presence.windows.size,0);assert.equal(changes,2);
  presence.update(id(2),true);presence.clear();assert.equal(timer,null);assert.equal(presence.available(),false);
 });
 test('overlay selection starts at the first stream revision and normal windows send no heartbeat',()=>{

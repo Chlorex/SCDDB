@@ -1,5 +1,14 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.7
+
+La version 0.8.7 regroupe les améliorations du tableau de bord, de la fenêtre transparente et des sources navigateur OBS. Les paramètres OBS incluent la surimpression complète. 191 actions disposent de traductions recherchables dans trois langues. Les avertissements peuvent afficher les tuiles masquées pendant cinq secondes. Le processus auxiliaire de raccourcis est réversible avec SCDDB_HOTKEY_MODE=legacy. SDK 5.0.5 utilisé. Utiliser le mode fenêtré sans bordure et le même niveau de privilèges. La fiabilité des raccourcis dans Star Citizen reste à vérifier en pratique.
+
+## 0.8.7-001 · SDK 5.0.5 et superposition complète dans OBS
+
+Dans 05 / Tableau de bord, copiez le lien fixe de la source navigateur transparente de toute la superposition. Ajoutez-la dans OBS à la résolution de votre scène, par exemple 1920 × 1080. Les tuiles, positions, tailles, couleurs, transparence, historiques et alertes sont actualisés en direct. La source ne comporte aucune poignée de modification et ne déclenche aucune action de jeu. Sa visibilité est indépendante ; elle peut suivre le raccourci d’une fenêtre de superposition ouverte. Elle suit par défaut l’onglet actif, avec la possibilité de choisir un tableau de bord fixe. Les chemins et métadonnées utilisent désormais le SDK 5.0.5. Le schéma télémétrique reste inchangé.
+
+
 ## 0.8.6-008-Test
 
 Sélection automatique des onglets selon le déplacement, le rôle et le mode opérateur. Quatre distances en pixels indiquent les marges pendant le déplacement. Une brève perte de focus ne coupe plus la modification. Ouverture du navigateur, choix du thème et titres traduits corrigés.
@@ -176,3 +185,7 @@ Star Citizen® est une marque de Cloud Imperium Rights LLC. Les noms et désigna
 [0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
 
 [0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)
+
+Utiliser le mode fenêtré sans bordure (Borderless Windowed) pour la surimpression. Lancer normalement le jeu et SCDDB avec le même niveau de privilèges ; SCDDB ne demande aucune élévation. Un processus auxiliaire distinct vérifie uniquement le raccourci configuré, sans bloquer les touches ni accéder au jeu. Les modes interactif et clics traversants restent réglables par fenêtre. Pour revenir au fonctionnement précédent, définir `SCDDB_HOTKEY_MODE=legacy` avant de redémarrer SCDDB : RegisterHotKey est alors utilisé sans processus auxiliaire. Les sources navigateur OBS restent indépendantes. Le fonctionnement du raccourci en jeu reste à vérifier.
+
+Le processus auxiliaire utilise ni injection DLL, ni accès à la mémoire du jeu, ni interception du rendu. La vue OBS complète se configure dans les paramètres OBS. Les avertissements affichent les tuiles masquées pendant cinq secondes avec un cadre rouge clignotant et une animation plein écran facultative. Le masquage dans les menus du jeu reste prioritaire.

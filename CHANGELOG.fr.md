@@ -1,5 +1,28 @@
 # Historique des modifications
 
+## 0.8.7
+
+La version 0.8.7 regroupe les améliorations du tableau de bord, de la fenêtre transparente et des sources navigateur OBS. Les paramètres OBS incluent la surimpression complète. 191 actions disposent de traductions recherchables dans trois langues. Les avertissements peuvent afficher les tuiles masquées pendant cinq secondes. Le processus auxiliaire de raccourcis est réversible avec SCDDB_HOTKEY_MODE=legacy. SDK 5.0.5 utilisé. Utiliser le mode fenêtré sans bordure et le même niveau de privilèges. La fiabilité des raccourcis dans Star Citizen reste à vérifier en pratique.
+
+## 0.8.7-002
+
+Traduction des actions, information dans le menu des tuiles, paramètres OBS regroupés, processus auxiliaire de raccourcis réversible et affichage des avertissements pendant cinq secondes.
+
+## 0.8.7-001 · SDK 5.0.5 et superposition complète dans OBS
+
+Dans 05 / Tableau de bord, copiez le lien fixe de la source navigateur transparente de toute la superposition. Ajoutez-la dans OBS à la résolution de votre scène, par exemple 1920 × 1080. Les tuiles, positions, tailles, couleurs, transparence, historiques et alertes sont actualisés en direct. La source ne comporte aucune poignée de modification et ne déclenche aucune action de jeu. Sa visibilité est indépendante ; elle peut suivre le raccourci d’une fenêtre de superposition ouverte. Elle suit par défaut l’onglet actif, avec la possibilité de choisir un tableau de bord fixe. Les chemins et métadonnées utilisent désormais le SDK 5.0.5. Le schéma télémétrique reste inchangé.
+
+
+## 0.8.6-010
+
+Les limites de valeurs ne s’appliquent qu’à la superposition séparée. Une alerte plein écran optionnelle resserre un cadre rouge des bords de la superposition vers la tuile concernée en une seconde. L’impulsion locale reste le réglage par défaut.
+
+
+## 0.8.6-009 · Révision de l’affichage et de la stabilité
+
+Conversion numérique et décimales harmonisées. Les historiques longs conservent leurs données et indiquent les interruptions. Les actions restent désactivées pendant une requête. Dialogues, grille et choix des états améliorés. Ressources libérées à la fermeture de page et réduction des calculs et lectures répétés. Le filtrage réservé à la superposition et l’alerte plein écran restent prévus pour 0.8.6-010.
+
+
 ## 0.8.6-008-Test
 
 Sélection automatique des onglets selon le déplacement, le rôle et le mode opérateur. Quatre distances en pixels indiquent les marges pendant le déplacement. Une brève perte de focus ne coupe plus la modification. Ouverture du navigateur, choix du thème et titres traduits corrigés.

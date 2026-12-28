@@ -1,4 +1,4 @@
-# Entwicklung – 0.8.5-beta
+# Entwicklung
 
 Der aktuelle SCDDB-Quelltext steht unter [app](../app). Dieses Repository enthält keine SDK-Dateien, Protobuf-Schemas, CIG-Feldkataloge, erzeugten SDK-Kataloge oder echten Spieltelemetriedaten. Das SDK bleibt außerhalb des Repositorys.
 
@@ -6,17 +6,17 @@ Der aktuelle SCDDB-Quelltext steht unter [app](../app). Dieses Repository enthä
 
 - Windows 10/11 x64 für DPAPI-Tests und die native Anwendung.
 - Node.js 24 und npm für Entwicklung und Tests.
-- Das separat bereitgestellte offizielle Star Citizen SDK **5.0.4**. Die Umgebungsvariable `SCDDB_SDK_DIR` zeigt auf dessen Wurzelverzeichnis mit `crates/sc-telemetry-proto/proto`, `crates/sc-field-catalog/fields.toml` und den ursprünglichen Lizenzdateien.
+- Das separat bereitgestellte offizielle Star Citizen SDK **5.0.5**. Die Umgebungsvariable `SCDDB_SDK_DIR` zeigt auf dessen Wurzelverzeichnis mit `crates/sc-telemetry-proto/proto`, `crates/sc-field-catalog/fields.toml` und den ursprünglichen Lizenzdateien.
 - .NET Framework 4.8 und Microsoft Edge WebView2 Runtime für das Windows-Fenster.
 
-SDK und zugehörige Bedingungen: [offizielles Repository](https://github.com/cig-oss/starcitizen-sdk). SDK-Dateien werden nicht in dieses Git-Repository kopiert. Ein alternativ automatisch erkannter Speicherort ist `../starcitizen-sdk-sc-5.0.4` neben dem geklonten Repository.
+SDK und zugehörige Bedingungen: [offizielles Repository](https://github.com/cig-oss/starcitizen-sdk). SDK-Dateien werden nicht in dieses Git-Repository kopiert. Ein alternativ automatisch erkannter Speicherort ist `../starcitizen-sdk-sc-5.0.5` neben dem geklonten Repository.
 
 ## Installation und Start aus dem Quelltext
 
 Im Repository-Verzeichnis in PowerShell:
 
 ```powershell
-$env:SCDDB_SDK_DIR = 'D:\SDKs\starcitizen-sdk-sc-5.0.4'
+$env:SCDDB_SDK_DIR = 'D:\SDKs\starcitizen-sdk-sc-5.0.5'
 npm ci --prefix app
 npm ci --prefix app/tools/release-builder
 npm --prefix app start

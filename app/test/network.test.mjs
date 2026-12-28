@@ -26,3 +26,16 @@ test('LAN requires opt-in and a capability, blocks controls, revokes clients and
  const token=access.token;access.disable();assert.equal((await access.status()).enabled,false);
  await access.enable();assert.notEqual(access.token,token);assert.equal((await fetch(base+'/settings',{headers:{cookie}})).status,403);
 });
+
+test('LAN enable coalesces requests and disable cancels pending QR generation',async()=>{
+ let release;
+ const access=new NetworkAccess((req,res)=>res.end(),0,{interfaces:()=>({Ethernet:[{family:'IPv4',internal:false,address:'192.168.10.2'}]}),qr:()=>new Promise(resolve=>release=resolve)});
+ const first=access.enable();assert.equal(access.enable(),first);
+ access.disable();release('<svg/>');await assert.rejects(first,/network-cancelled/);
+ assert.deepEqual(await access.status(),{enabled:false,port:0,addresses:[]});assert.equal(access.token,'');
+});
+test('LAN token comparison rejects missing, stale and malformed capabilities',()=>{
+ const access=new NetworkAccess(()=>{},0);access.token='abc';
+ assert.equal(access.matchesToken('abc'),true);for(const token of ['',null,'ab','abcd','abd'])assert.equal(access.matchesToken(token),false);
+ access.disable();assert.equal(access.matchesToken('abc'),false);
+});

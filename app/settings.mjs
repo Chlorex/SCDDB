@@ -66,6 +66,7 @@ export class SettingsStore {
   if(!s||s.version!==2||!integer(s.revision,0,Number.MAX_SAFE_INTEGER)||!['de','en','fr'].includes(s.language)||!themes.some(t=>t.id===s.globalTheme)||!s.profiles||!s.defaults||!Array.isArray(s.dashboards)||!s.dashboards.length||s.dashboards.length>32)fail('settings');
   if(s.dashboardPresentation&&!['fullscreen','topmost','clickable','locked'].every(k=>typeof s.dashboardPresentation[k]==='boolean'))fail('appearance');
   if(s.overlayPresentation&&!['fullscreen','topmost','clickable','locked'].every(k=>typeof s.overlayPresentation[k]==='boolean'))fail('appearance');
+  if(s.obsOverlay){const o=s.obsOverlay;if(!o||typeof o.visible!=='boolean'||typeof o.followHotkey!=='boolean'||(o.dashboard!==null&&o.dashboard!==undefined&&(typeof o.dashboard!=='string'||!/^[a-f0-9-]{36}$/.test(o.dashboard))))fail('appearance');}
   if(s.multiDashboard!==undefined&&typeof s.multiDashboard!=='boolean')fail('settings');
   if(s.dashboardAppearance){const a=s.dashboardAppearance;if(!integer(a.backgroundTransparency,0,100)||typeof a.topmost!=='boolean'||typeof a.clickThrough!=='boolean')fail('appearance');}
   if(s.dashboardAppearance?.transparencyEnabled!==undefined&&typeof s.dashboardAppearance.transparencyEnabled!=='boolean')fail('appearance');
@@ -81,7 +82,7 @@ export class SettingsStore {
   for(const d of s.dashboards){
   if(!/^[a-f0-9-]{36}$/.test(d.id)||tabs.has(d.id)||tabName(d.name)!==d.name)fail('tab');tabs.add(d.id);
   if(!integer(d.columns,1,10)||!integer(d.rows,1,10)||!Array.isArray(d.tiles)||d.tiles.length>100)fail('grid');
-  if(d.activation!==undefined&&d.activation!==''&&!activationModes.includes(d.activation))fail('activation');
+  if(d.activation!==undefined&&(Array.isArray(d.activation)?d.activation.some(v=>!activationModes.includes(v)):d.activation!==''&&!activationModes.includes(d.activation)))fail('activation');
   if(d.gridSize!==undefined&&(!integer(d.gridSize,10,100)||d.gridSize%10))fail('grid');
   if(d.locked!==undefined&&typeof d.locked!=='boolean')fail('grid');if(d.overlayLocked!==undefined&&typeof d.overlayLocked!=='boolean')fail('grid');
   const slots=new Set();
@@ -122,7 +123,7 @@ export class SettingsStore {
    case 'tiles-rect':{if(tabLocked||!Array.isArray(input.items)||input.items.length>100)fail('locked');const seen=new Set();for(const item of input.items){const t=d.tiles.find(t=>t.id===item.id);if(!t||t.locked||seen.has(t.id))fail('locked');seen.add(t.id);t.rect={...item.rect};}break;}
 
    case 'tab-add':if(next.dashboards.length>=32)fail('capacity');next.dashboards.push(dashboard(tabName(input.name)));break;
-   case 'tab-activation':if(input.activation!==''&&!activationModes.includes(input.activation))fail('activation');d.activation=input.activation;break;
+   case 'tab-activation':if(Array.isArray(input.activation)?input.activation.some(v=>!activationModes.includes(v)):input.activation!==''&&!activationModes.includes(input.activation))fail('activation');d.activation=input.activation;break;
    case 'tab-rename':d.name=tabName(input.name);break;
    case 'tab-delete':if(next.dashboards.length===1)fail('last-tab');next.dashboards=next.dashboards.filter(v=>v.id!==d.id);garbageCollect();break;
    case 'tab-duplicate':{
@@ -134,6 +135,7 @@ export class SettingsStore {
    case 'language':if(!['de','en','fr'].includes(input.language))fail('language');next.language=input.language;break;
    case 'presentation-auto-tabs':{if(!['overlay','dashboard'].includes(input.scope)||typeof input.enabled!=='boolean')fail('appearance');const key=input.scope+'Presentation';next[key]={fullscreen:false,topmost:input.scope==='overlay',clickable:true,locked:false,...next[key],autoTabs:input.enabled};break;}
    case 'dashboard-presentation':case 'overlay-presentation':{const a=input.presentation;if(!a||!['fullscreen','topmost','clickable','locked'].every(k=>typeof a[k]==='boolean'))fail('appearance');const key=input.op==='overlay-presentation'?'overlayPresentation':'dashboardPresentation';next[key]={...next[key],fullscreen:a.fullscreen,topmost:a.topmost,clickable:a.clickable,locked:a.locked};break;}
+   case 'obs-overlay':{const o=input.obsOverlay;if(!o||typeof o.visible!=='boolean'||typeof o.followHotkey!=='boolean'||(o.dashboard!==null&&!next.dashboards.some(tab=>tab.id===o.dashboard)))fail('appearance');next.obsOverlay={visible:o.visible,followHotkey:o.followHotkey,dashboard:o.dashboard};break;}
    case 'global-theme':if(!themes.some(t=>t.id===input.theme)||input.theme==='manual')fail('theme');next.globalTheme=input.theme;break;
    case 'multi-dashboard':if(typeof input.enabled!=='boolean')fail('settings');next.multiDashboard=input.enabled;break;
    case 'dashboard-appearance':{

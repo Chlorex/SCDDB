@@ -1,0 +1,61 @@
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawn} from 'node:child_process';import assert from 'node:assert/strict';import net from 'node:net';
+const root=path.resolve(import.meta.dirname,'..'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'scddb-review234-')),profile=path.join(temp,'browser'),data=path.join(temp,'data');fs.mkdirSync(data);const server=net.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;await new Promise(r=>server.close(r));const origin='http://127.0.0.1:'+port,wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn){for(let i=0;i<200;i++){try{const result=await fn();if(result)return result;}catch{}await wait(50);}throw Error('Timed out');}
+const backend=spawn(process.execPath,['server.mjs'],{cwd:path.join(root,'app'),env:{...process.env,SCDDB_PORT:String(port),SCDDB_DATA:data},stdio:'ignore',windowsHide:true});let browser,socket;const failures=[];
+try{await until(()=>fetch(origin+'/health').then(r=>r.ok));const session=JSON.parse(fs.readFileSync(path.join(data,'session.json'))),admin=new URL(session.url).hash.slice(1);const token=(await(await fetch(origin+'/api/ui-session',{method:'POST',headers:{Origin:origin,'X-SCDDB-UI':'1'}})).json()).token;
+const post=async input=>{const r=await fetch(origin+'/api/settings',{method:'POST',headers:{Origin:origin,'X-Settings-Token':token,'Content-Type':'application/json'},body:JSON.stringify(input)});assert.equal(r.status,200);return r.json();};await post({op:'tile-add',freeLayout:true,profile:{field:'actor.vitals.heartRate',theme:'projekt1492',colors:['#35BFC4','#D9F3E5','#061312','#F16135'],history:true,transparency:50}});await fetch(origin+'/api/demo',{method:'POST',headers:{Origin:origin,'X-Admin-Token':admin,'Content-Type':'application/json'},body:'{}'});
+browser=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',windowsHide:true});const active=await until(()=>fs.existsSync(path.join(profile,'DevToolsActivePort'))&&fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8'));const debug='http://127.0.0.1:'+active.split('\n')[0];const pages=await(await fetch(debug+'/json/list')).json();socket=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);await new Promise(r=>socket.onopen=r);let seq=0;const pending=new Map();socket.onmessage=e=>{const value=JSON.parse(e.data);if(value.id){const p=pending.get(value.id);if(p){pending.delete(value.id);value.error?p.reject(Error(value.error.message)):p.resolve(value.result);}}else if(value.method==='Runtime.exceptionThrown')failures.push(value.params.exceptionDetails.exception?.description||value.params.exceptionDetails.text);};
+function cdp(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
+async function evaluate(expression){const r=await cdp('Runtime.evaluate',{expression:"{"+expression+"}",returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'evaluation');return r.result.value;}
+
+await cdp('Runtime.enable');await cdp('Page.enable');
+await cdp('Page.addScriptToEvaluateOnNewDocument',{source:"window.__streams=[];const Source=window.EventSource;window.EventSource=class extends Source{constructor(...args){super(...args);window.__streams.push(this);this.addEventListener('message',e=>window.__lastFrame=JSON.parse(e.data));}};window.__actionsSent=0;const original=window.fetch;window.fetch=async(...args)=>{const url=String(args[0]);if(url==='/actions')return new Response(JSON.stringify({actions:[{actionName:'v_atc_request',category:'Vehicle'}]}));if(url==='/api/action'){window.__actionsSent++;await new Promise(r=>setTimeout(r,1500));return new Response(JSON.stringify({ok:true}));}return original(...args);};"});
+let state=await(await fetch(origin+'/settings')).json();const first=state.dashboards[0],source=first.tiles[0].source,profileData=state.profiles[source];
+await post({op:'tile-add',dashboard:first.id,freeLayout:true,profile:{...profileData,history:false,actionOnly:true,action:'v_atc_request'}});
+await cdp('Page.navigate',{url:origin+'/dashboard'});await until(()=>evaluate("document.querySelectorAll('.dash-tile').length===2"));
+await until(()=>evaluate("!!window.__lastFrame"));
+assert.equal(await evaluate("document.querySelector('#tab-activation')===null&&document.querySelector('#grid-size')===null"),true);
+await evaluate("document.querySelector('#grid-toggle').click()");
+assert.equal(await evaluate("document.querySelector('#grid-menu').parentElement===document.body&&document.querySelector('#grid-menu button').role==='menuitemradio'"),true);
+await evaluate("document.querySelector('#grid-menu button[data-grid=\"30\"]').click()");
+await until(async()=>((await(await fetch(origin+'/settings')).json()).dashboards[0].gridSize===30));
+await evaluate("document.querySelector('.tile-action').click()");
+await wait(300);assert.equal(await evaluate("document.querySelector('.tile-action').disabled&&window.__actionsSent===1"),true);
+await evaluate("document.querySelector('.tile-action').click()");assert.equal(await evaluate("window.__actionsSent"),1);
+await until(()=>evaluate("!document.querySelector('.tile-action').disabled"));
+await evaluate("document.querySelector('.tile-options').click();document.querySelector('#menu-configure').click()");
+await until(()=>evaluate("document.querySelector('#tile-dialog').open"));
+const otherState=await post({op:'tab-add',name:'Automatic'}),second=otherState.dashboards.find(d=>d.id!==first.id);
+await post({op:'tab-activation',dashboard:second.id,activation:['fps']});
+await post({op:'presentation-auto-tabs',scope:'dashboard',enabled:true});
+await wait(400);
+await evaluate("window.__testFrame={...window.__lastFrame,overlayContext:{situation:'fps',role:null,modes:[]}};window.__streams[0].dispatchEvent(new MessageEvent('message',{data:JSON.stringify(window.__testFrame)}))");
+assert.equal(await evaluate("document.querySelector('#tile-dialog').open&&document.querySelector('#dashboard-tabs [aria-selected=true]').textContent!=='Automatic'"),true);
+await evaluate("document.querySelector('#tile-dialog').close();window.__streams[0].dispatchEvent(new MessageEvent('message',{data:JSON.stringify(window.__testFrame)}))");
+await until(()=>evaluate("document.querySelector('#dashboard-tabs [aria-selected=true]').textContent==='Automatic'"));
+await post({op:'presentation-auto-tabs',scope:'dashboard',enabled:false});await wait(600);
+await evaluate("Array.from(document.querySelectorAll('#dashboard-tabs button')).find(b=>b.textContent!=='Automatic').click();document.querySelector('#dashboard-tab-options').click()");
+await evaluate("const input=document.querySelector('#activation-options input[value=fps]');input.checked=true;input.dispatchEvent(new Event('change'))");
+await until(()=>evaluate("!!document.querySelector('dialog[open]')"));
+await evaluate("const dialog=document.querySelector('dialog[open]');dialog.querySelector('button').click()");
+await until(()=>evaluate("document.querySelector('#activation-options input[value=fps]').checked===false"));
+await post({op:'tab-lock',dashboard:first.id,locked:true});
+await wait(400);await evaluate("document.querySelector('.dash-tile').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:100,clientY:100}))");
+assert.equal(await evaluate("document.querySelector('#menu-configure').disabled&&document.querySelector('#menu-lock').disabled&&document.querySelector('#menu-remove').disabled"),true);
+await evaluate("document.body.classList.add('overlay-suppressed');const dialog=document.querySelector('#tile-title-dialog');dialog.showModal()");
+assert.equal(await evaluate("getComputedStyle(document.querySelector('#tile-title-dialog')).visibility==='visible'"),true);
+await evaluate("document.querySelector('#tile-title-dialog').close();document.body.classList.remove('overlay-suppressed')");
+await evaluate("document.querySelector('#dashboard-tab-options').click()");assert.equal(await evaluate("document.querySelector('#activation-options input').getBoundingClientRect().width"),13);
+assert.equal(await evaluate("(async()=>{const {translateDOM,setLanguage}=await import('/i18n.js');const button=document.querySelector('#fullscreen');button.title='A dynamic title';setLanguage('fr');translateDOM();return button.title==='A dynamic title';})()"),true);
+await evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))");
+assert.equal(await evaluate("window.__streams.every(s=>s.readyState===2)"),true);
+await cdp('Page.navigate',{url:origin+'/'});
+await until(()=>evaluate("document.querySelector('#program-version')?.textContent==='0.8.6-009'&&document.querySelector('#theme')?.options.length>1"));
+assert.equal(await evaluate("document.querySelector('#dashboard-choice')===null"),true);
+await evaluate("document.querySelector('#theme').value='manual';document.querySelector('#theme').dispatchEvent(new Event('change'));document.querySelector('.swatch').click()");
+await until(()=>evaluate("document.querySelector('#color-dialog').open"));
+await evaluate("document.querySelector('#color-r').value='';document.querySelector('#color-r').dispatchEvent(new Event('input'))");
+assert.equal(await evaluate("document.querySelector('#color-r').value"),'');
+assert.equal(await evaluate("(async()=>{const {Instrument}=await import('/instrument.js');const host=document.createElement('div');host.style.cssText='width:480px;height:180px';document.body.append(host);const widget=new Instrument(host,{preview:true});const field={id:'test',kind:'float',label:'Heart rate',precision:1};const profile={colors:['#35BFC4','#D9F3E5','#061312','#F16135'],history:true,visual:{seconds:600},transparency:50};widget.configure(field,profile);widget.render({});const count=widget.series.points.length,label=widget.nodes.history.getAttribute('aria-label');widget.configure(field,{...profile,visual:{seconds:10}});widget.render({});const short=widget.series.points.length,shortLabel=widget.nodes.history.getAttribute('aria-label');widget.dispose();host.remove();return count===1201&&short===21&&label.includes('600')&&shortLabel.includes('10');})()"),true);
+assert.deepEqual(failures,[]);console.log('Browser review 2–4: grid radio menu, in-flight action lock, modal auto-tab pause, duplicate-state dialog, locked tab controls, visible dialogs, compact checkboxes, dynamic attributes, SSE cleanup and empty RGB input passed.');
+}finally{socket?.close();browser?.kill();backend.kill();await wait(300);try{fs.rmSync(temp,{recursive:true,force:true});}catch{}}

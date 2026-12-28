@@ -30,7 +30,7 @@ test('invalid configurations fail atomically and invalid saved files are preserv
  const {dir,store:s}=store(t);const original=s.snapshot();
  for(const change of [{field:'missing'},{transparency:101},{colors:['#BAD']},{history:'yes'},{title:'x'.repeat(101)}])assert.throws(()=>s.apply({op:'profile',scope:'default',...options(),...change}));
  assert.deepEqual(s.snapshot(),original);assert.throws(()=>s.apply({op:'language',language:'xx'}));assert.throws(()=>s.apply({op:'stop'}));assert.throws(()=>s.apply({op:'profile',id:'constructor',...options()}),/profile/);
- fs.writeFileSync(s.file,'{"version":1,"broken":true}');const recovered=new SettingsStore(dir);assert.equal(recovered.value.language,'de');assert.ok(fs.readdirSync(dir).some(f=>f.startsWith('display-settings.json.invalid-')));
+ fs.writeFileSync(s.file,'{"version":1,"broken":true}');const recovered=new SettingsStore(dir);assert.equal(recovered.value.language,'en');assert.ok(fs.readdirSync(dir).some(f=>f.startsWith('display-settings.json.invalid-')));
 });
 test('unsupported saved SDK fields remove only affected profiles and tiles after making a backup',t=>{
  const {dir,store:s}=store(t);s.apply({op:'tile-add',profile:options('actor.vitals.heartRate')});s.apply({op:'tile-add',profile:options('vehicle.state.flight.instruments.speed')});

@@ -20,12 +20,12 @@ test('catalog covers every scalar and repeated SDK leaf exactly once',()=>{
 test('formats booleans, unknown enums, repeated weapons, gauges, G-force and missing data',()=>{
  const values=instrumentValues({vehicle:{state:{flight:{instruments:{gMeter:{current:2,max:6},speed:0}}}},weapons:{weapons:[{name:'Laser A',readyToFire:true},{name:'Laser B',readyToFire:false}]}},{health:null,pulses:{shields:0,health:0}});
  assert.equal(values['vehicle.state.flight.instruments.speed'].text,'0');
- assert.equal(values['vehicle.state.flight.instruments.gMeter'].text,'2.0');assert.equal(values['vehicle.state.flight.instruments.gMeter'].unit,'G');
+ assert.equal(values['vehicle.state.flight.instruments.gMeter'].text,'2,0');assert.equal(values['vehicle.state.flight.instruments.gMeter'].unit,'G');
  assert.equal(values['weapons.weapons.*.name'].text,'1: Laser A · 2: Laser B');
  assert.equal(values['derived.weapons.ready'].number,1);assert.equal(values['derived.weapons.total'].number,2);
  assert.equal(values['actor.vitals.health'],undefined);
  assert.match(formatValue(fieldById.get('game.state'),99).text,/Unbekannt/);
- assert.equal(formatValue(fieldById.get('actor.vitals.bodyTemperature'),{current:36.7,max:0}).text,'36.7');
+ assert.equal(formatValue(fieldById.get('actor.vitals.bodyTemperature'),{current:36.7,max:0}).text,'36,7');
 });
 test('contract details latch only inside one revision and clear when contract disappears',()=>{
  let now=10000;const state=new TelemetryState(()=>now);

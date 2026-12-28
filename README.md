@@ -1,5 +1,14 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.7
+
+Version 0.8.7 bündelt die Verbesserungen an Dashboard, transparentem Fenster-Overlay und OBS-Browserquellen. Die OBS-Einstellungen enthalten jetzt auch die Gesamtansicht des Overlays. 191 Aktoren sind dreisprachig übersetzt und durchsuchbar. Warnungen können ausgeblendete Overlay-Kacheln fünf Sekunden hervorheben. Der externe Hotkey-Helper lässt sich mit SCDDB_HOTKEY_MODE=legacy auf das bisherige Verfahren zurückschalten. SDK 5.0.5 wird verwendet. Für das Fenster-Overlay randlosen Fenstermodus und gleiche Rechteebene verwenden. Die zuverlässige Tastenerkennung in Star Citizen bleibt praktisch zu prüfen.
+
+## 0.8.7-001 · SDK 5.0.5 und gesamtes Overlay in OBS
+
+Unter OBS-Einstellungen steht eine transparente OBS-Browseransicht für das gesamte Overlay bereit. Den festen Link kopieren und in OBS als Browserquelle mit der gewünschten Szenenauflösung einfügen, beispielsweise 1920 × 1080. Kacheln, Positionen, Größen, Farben, Transparenz, Verläufe und Warnungen werden laufend übernommen. Die Quelle hat keine Bediengriffe und löst keine Spielaktionen aus. Die Sichtbarkeit lässt sich separat schalten; optional folgt OBS dem Hotkey eines geöffneten Overlay-Fensters. Standardmäßig folgt die Quelle dem aktiven Overlay-Tab; alternativ lässt sich ein bestimmtes Dashboard auswählen. SDK-Pfade und Build-Metadaten verwenden jetzt 5.0.5. Das Telemetrieschema bleibt unverändert.
+
+
 ## 0.8.6-008-Test
 
 Automatische Tab-Auswahl nach Bewegung, Crew-Rolle und Bedienmodus. Beim Verschieben zeigen vier Abstände den Platz bis zum Rasterrand in Pixeln. Die Bearbeitung bleibt bei kurzzeitigem Fokusverlust aktiv. Browserstart, Designauswahl und übersetzte Abschnittstitel im Hauptfenster korrigiert.
@@ -178,3 +187,7 @@ Discord Test!
 [0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
 
 [0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)
+
+Für das Fenster-Overlay Star Citizen im randlosen Fenstermodus (Borderless Windowed) verwenden. Spiel und SCDDB regulär mit derselben Rechteebene starten; SCDDB fordert keine Erhöhung an. Ein separater, gleichberechtigter Helper fragt ausschließlich die konfigurierte Tastenkombination ab, ohne Tasten zu unterdrücken oder ins Spiel einzugreifen. Klickdurchleitung und interaktive Bedienung bleiben je Fenster umschaltbar. Bei Problemen vor dem Start `SCDDB_HOTKEY_MODE=legacy` setzen und SCDDB neu starten: damit wird wieder RegisterHotKey ohne Helper verwendet. OBS-Browserquellen bleiben unabhängig verfügbar. Die zuverlässige Erkennung im Spiel muss praktisch geprüft werden; der Helper garantiert sie nicht.
+
+Der Helper verwendet keine DLL-Injection, keinen Spielspeicherzugriff und keine Render-Hooks. Die OBS-Gesamtansicht wird unter OBS-Einstellungen konfiguriert. Eine Warnung blendet versteckte Overlay-Kacheln fünf Sekunden mit blinkendem rotem Rahmen ein; die Vollbildanimation bleibt optional. Spielmenü-Unterdrückung hat weiterhin Vorrang.

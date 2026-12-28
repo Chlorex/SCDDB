@@ -1,5 +1,28 @@
 # Änderungsprotokoll
 
+## 0.8.7
+
+Version 0.8.7 bündelt die Verbesserungen an Dashboard, transparentem Fenster-Overlay und OBS-Browserquellen. Die OBS-Einstellungen enthalten jetzt auch die Gesamtansicht des Overlays. 191 Aktoren sind dreisprachig übersetzt und durchsuchbar. Warnungen können ausgeblendete Overlay-Kacheln fünf Sekunden hervorheben. Der externe Hotkey-Helper lässt sich mit SCDDB_HOTKEY_MODE=legacy auf das bisherige Verfahren zurückschalten. SDK 5.0.5 wird verwendet. Für das Fenster-Overlay randlosen Fenstermodus und gleiche Rechteebene verwenden. Die zuverlässige Tastenerkennung in Star Citizen bleibt praktisch zu prüfen.
+
+## 0.8.7-002
+
+Aktorübersetzungen in drei Sprachen, Elementinfo im Kachelmenü, zusammengeführte OBS-Einstellungen, rückschaltbarer externer Hotkey-Helper und fünfsekündige Warnanzeige ausgeblendeter Overlay-Kacheln.
+
+## 0.8.7-001 · SDK 5.0.5 und gesamtes Overlay in OBS
+
+Unter OBS-Einstellungen steht eine transparente OBS-Browseransicht für das gesamte Overlay bereit. Den festen Link kopieren und in OBS als Browserquelle mit der gewünschten Szenenauflösung einfügen, beispielsweise 1920 × 1080. Kacheln, Positionen, Größen, Farben, Transparenz, Verläufe und Warnungen werden laufend übernommen. Die Quelle hat keine Bediengriffe und löst keine Spielaktionen aus. Die Sichtbarkeit lässt sich separat schalten; optional folgt OBS dem Hotkey eines geöffneten Overlay-Fensters. Standardmäßig folgt die Quelle dem aktiven Overlay-Tab; alternativ lässt sich ein bestimmtes Dashboard auswählen. SDK-Pfade und Build-Metadaten verwenden jetzt 5.0.5. Das Telemetrieschema bleibt unverändert.
+
+
+## 0.8.6-010
+
+Wertgrenzen wirken nur im separaten Overlay. Eine optionale Vollbild-Warnung zieht einen roten Rahmen in einer Sekunde vom Rand der Overlay-Ansicht zur auslösenden Kachel. Standard bleibt der lokale Kachelimpuls.
+
+
+## 0.8.6-009 · Überprüfung der Darstellung und Stabilität
+
+Zahlenumrechnung und einstellbare Nachkommastellen vereinheitlicht. Verläufe behalten längere Zeiträume und zeigen Datenlücken. Aktoren bleiben während einer Anfrage gesperrt. Dialoge, Rastermenü und Zustandsauswahl bedienbarer gestaltet. Ressourcen beim Seitenwechsel freigegeben und wiederholte Layout-/Dateiarbeit reduziert. Die Aufträge zur reinen Overlay-Wertbereichsfilterung und zur Vollbildwarnung bleiben für 0.8.6-010 offen.
+
+
 ## 0.8.6-008-Test
 
 Automatische Tab-Auswahl nach Bewegung, Crew-Rolle und Bedienmodus. Beim Verschieben zeigen vier Abstände den Platz bis zum Rasterrand in Pixeln. Die Bearbeitung bleibt bei kurzzeitigem Fokusverlust aktiv. Browserstart, Designauswahl und übersetzte Abschnittstitel im Hauptfenster korrigiert.

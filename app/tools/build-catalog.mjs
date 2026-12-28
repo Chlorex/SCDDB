@@ -101,7 +101,7 @@ function make(f,p,m,repeated,kind){
   description:f.comment||'',ratio:percent,optional:Boolean(f.options?.proto3_optional),
   ...(f.resolvedType instanceof protobuf.Enum?{enumValues:f.resolvedType.values}:{}),
   ...(m.zero_sentinel?{zeroUnknown:true}:{}),...(m.sentinel?{sentinel:m.sentinel}:{}),...(m.transform?{transform:m.transform}:{}),
-  ...(m.deadband?{deadband:m.deadband}:{}),...(m.summarize?{summarize:m.summarize}:{}),
+  ...(m.deadband?{deadband:m.deadband}:{}),
  };
  if(id==='vehicle.state.flight.instruments.speed'){entry.unit='m/s';delete entry.transform;entry.label='Geschwindigkeit';}
  if(kind==='gauge'){
@@ -117,6 +117,7 @@ function make(f,p,m,repeated,kind){
  if(/bitsPerSecond(In|Out)$/.test(id))entry.unit='bit/s';
  if(id==='events.events.*.type')entry.description='Letzte Spielereignisse; die letzte Ereignisliste wird für drei Sekunden angezeigt.';
  if(id.endsWith('heartRate'))entry.unit='BPM';
+ if(entry.ratio)delete entry.transform;
  if(id.endsWith('uecBalance'))entry.unit='UEC';
  return entry;
 }
@@ -131,9 +132,9 @@ const derived=[
  ['location.jurisdiction','Rechtsgebiet','location','jurisdiction'],['power.all','Alle Energiesysteme aktiv','ship','allPower'],
 ];
 for(const [id,title,cat,extract,index]of derived)fields.push({id:'derived.'+id,label:title,path:[],category:cat,kind:extract==='allPower'?'bool':extract.includes('Location')||extract==='jurisdiction'?'string':'float',extract,index,unit:extract==='shieldFace'?'%':'',ratio:extract==='shieldFace',precision:0,description:'Aus dokumentierten Telemetriefeldern zusammengefasst.'});
-const output={sdk:'5.0.4',version,categories,fields};
+const output={sdk:'5.0.5',version,categories,fields};
 fs.writeFileSync(path.join(app,'catalog.json'),JSON.stringify(output,null,2));
-const md=[`# Verfügbare Instrumente – ${version}`,'','Automatisch aus allen darstellbaren Datenfeldern des SDK 5.0.4 erstellt. Die Verfügbarkeit hängt vom Spielzustand und den aktivierten Telemetrieoptionen ab. Wiederholte Daten werden als beschriftete Listen dargestellt. Debugdaten benötigen „Game Telemetry Debug Info“. Keine Gegnerzahl ist im Schema enthalten.','',`**${fields.length} Instrumente in ${categories.length} Kategorien.**`,''];
+const md=[`# Verfügbare Instrumente – ${version}`,'','Automatisch aus allen darstellbaren Datenfeldern des SDK 5.0.5 erstellt. Die Verfügbarkeit hängt vom Spielzustand und den aktivierten Telemetrieoptionen ab. Wiederholte Daten werden als beschriftete Listen dargestellt. Debugdaten benötigen „Game Telemetry Debug Info“. Keine Gegnerzahl ist im Schema enthalten.','',`**${fields.length} Instrumente in ${categories.length} Kategorien.**`,''];
 md.push('Verlaufskurven sind für quantitative Einzelmesswerte zuschaltbar. Bei Herzfrequenz ist die Kurve standardmäßig aktiv. Zeitraum: letzte 60 Sekunden; ausschließlich im Arbeitsspeicher der Browserquelle.','');
 for(const c of categories){const list=fields.filter(f=>f.category===c.id);if(!list.length)continue;md.push('## '+c.label,'','| Instrument | Datenfeld | Format | Verlauf |','|---|---|---|---|',...list.map(f=>`| ${f.label.replaceAll('|','/')} | \`${f.id}\` | ${f.kind}${f.repeated?' · Liste':''}${f.unit?' · '+f.unit:''} | ${canChart(f)?defaultHistory(f)?'Standard an':'Optional':'–'} |`),'');}
 const generated=path.resolve(app,'../.cache/datenkatalog.md');fs.mkdirSync(path.dirname(generated),{recursive:true});fs.writeFileSync(generated,md.join('\n'));

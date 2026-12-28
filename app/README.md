@@ -5,7 +5,7 @@
 From the repository root:
 
 ```powershell
-$env:SCDDB_SDK_DIR = 'D:\SDKs\starcitizen-sdk-sc-5.0.4'
+$env:SCDDB_SDK_DIR = 'D:\SDKs\starcitizen-sdk-sc-5.0.5'
 npm ci --prefix app
 npm ci --prefix app/tools/release-builder
 npm --prefix app test

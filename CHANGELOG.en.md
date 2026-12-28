@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.7
+
+Version 0.8.7 combines dashboard, transparent window overlay and OBS browser source improvements. OBS settings now include the entire overlay. 191 actions have searchable translations in three languages. Warnings can reveal hidden overlay tiles for five seconds. The external shortcut helper can be rolled back with SCDDB_HOTKEY_MODE=legacy. Uses SDK 5.0.5. Use borderless windowed mode and matching privileges for the window overlay. Reliable shortcut delivery inside Star Citizen still requires practical verification.
+
+## 0.8.7-002
+
+Localized action names, tile menu element information, consolidated OBS settings, reversible external shortcut helper and five-second warnings for hidden overlay tiles.
+
+## 0.8.7-001 · SDK 5.0.5 and the entire overlay in OBS
+
+Under 05 / Dashboard, copy the fixed URL for a transparent browser source of the entire overlay. Add it in OBS at your scene resolution, for example 1920 × 1080. Tiles, positions, sizes, colours, transparency, histories and warnings update live. The source has no editing handles and cannot trigger game actions. Visibility is independent; optionally, OBS follows the hotkey of an open overlay window. It follows the active overlay tab by default, with a fixed dashboard available as an alternative. SDK paths and build metadata now use 5.0.5. The telemetry schema is unchanged.
+
+
+## 0.8.6-010
+
+Value bounds apply only to the separate overlay. An optional fullscreen warning shrinks a red frame from the edges of the overlay view to the triggering tile in one second. The local tile pulse remains the default.
+
+
+## 0.8.6-009 · Display and stability review
+
+Unified numeric conversion and decimal overrides. Longer histories retain samples and show gaps. Action buttons stay disabled during requests. Improved dialogs, grid menu and state selection. Released resources on page exit and reduced repeated layout and file work. Overlay-only range filtering and the fullscreen warning remain scheduled for 0.8.6-010.
+
+
 ## 0.8.6-008-Test
 
 Automatic tab selection by movement, crew role and operator mode. Four pixel distances show the space to the grid edges while dragging. Editing survives brief focus loss. Fixed browser launch, theme selection and translated section headings.

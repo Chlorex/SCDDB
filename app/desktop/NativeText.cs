@@ -7,8 +7,9 @@ namespace SCDDB {
  internal static class NativeText {
   private static Dictionary<string,Dictionary<string,string>> dictionaries;
   internal static string Language="de";
+  private static string cachedFile;private static DateTime written=DateTime.MinValue;private static long length=-1;
   internal static bool Refresh(string directory) {
-   try { var value=DashboardAppearance.ReadText(Path.Combine(directory,"language.txt")).Trim();if((value=="de"||value=="en"||value=="fr")&&value!=Language){Language=value;return true;} } catch { }
+   try {var file=Path.Combine(directory,"language.txt");var info=new FileInfo(file);if(file==cachedFile&&info.Exists&&info.LastWriteTimeUtc==written&&info.Length==length)return false;var value=DashboardAppearance.ReadText(file).Trim();cachedFile=file;written=info.LastWriteTimeUtc;length=info.Length;if((value=="de"||value=="en"||value=="fr")&&value!=Language){Language=value;return true;} } catch { }
    return false;
   }
   internal static string T(string key) {

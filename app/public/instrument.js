@@ -1,5 +1,5 @@
 import {sampleAge} from './sample-age.js';
-import {cleanVisual,decorate} from './tile-visual.js';
+import {cleanVisual,decorate,clearWarningFrame} from './tile-visual.js';
 import {tileColors,frameVisible,fitTypography} from './tile-presentation.js';
 import { applyPalette } from './themes.js';
 import { canChart,chartNumber,HistorySeries } from './history.js';
@@ -10,6 +10,7 @@ export class Instrument {
   this.container=container;this.fitSignature='';this.configSignature='';this.offlineSignature='';this.disposed=false;this.preview=preview;this.dashboard=dashboard;this.series=new HistorySeries();this.lastPulse=0;
   this.box=document.createElement('article');this.box.className='instrument';this.box.hidden=true;this.box.innerHTML=template;container.append(this.box);
   this.nodes={};for(const name of ['demo-label','instrument-label','instrument-value','instrument-unit','meter','fill','history','history-max','history-min','history-path','history-tip'])this.nodes[name]=this.box.querySelector('.'+name);
+  this.languageChanged=()=>{this.fitSignature='';this.historyLabel();this.fit();};document.addEventListener('languagechange',this.languageChanged);
   this.observer=new ResizeObserver(()=>this.fit());this.observer.observe(container);
   if(dashboard){this.offline=document.createElement('div');this.offline.className='tile-offline';container.append(this.offline);}
  }
@@ -17,10 +18,11 @@ export class Instrument {
   if(!field||!profile){this.field=null;this.profile=null;this.configSignature='';this.hide();return;}
   const signature=JSON.stringify([field.id,profile]);if(signature===this.configSignature)return;this.configSignature=signature;this.fitSignature='';
   if(this.field?.id!==field.id||this.profile?.history!==profile.history){this.series.reset();this.lastPulse=0;}
-  this.field=field;this.profile=profile;this.series.duration=cleanVisual(profile.visual).seconds*1000;applyPalette(this.box,profile.colors);this.box.style.setProperty('--panel-opacity',(100-profile.transparency)+'%');
+  this.field=field;this.profile=profile;const duration=cleanVisual(profile.visual).seconds*1000;if(duration!==this.series.duration){this.series.setDuration(duration);if(this.preview)this.series.reset();}applyPalette(this.box,profile.colors);this.box.style.setProperty('--panel-opacity',(100-profile.transparency)+'%');
   this.applyAppearance({});
-  this.nodes.history.setAttribute('aria-label',t('Messwertverlauf der letzten 60 Sekunden'));
+  this.historyLabel();
  }
+ historyLabel(){this.nodes.history.setAttribute('aria-label',t('Messwertverlauf der letzten {seconds} Sekunden',{seconds:this.series.duration/1000}));}
  applyAppearance(data){
   if(!this.profile)return;
   const colors=tileColors(this.profile,data),plain=!frameVisible(this.profile,this.dashboard);
@@ -33,7 +35,7 @@ export class Instrument {
   if(this.disposed||!this.profile)return;
   const target=this.box.hidden&&this.dashboard?this.container:this.box,width=target.clientWidth,height=target.clientHeight;
   if(!width||!height)return;
-  if(this.profile.actionOnly){const button=this.container.querySelector('.tile-action');if(!button)return;const ctx=Instrument.measure||(Instrument.measure=document.createElement('canvas').getContext('2d'));ctx.font='500 44px '+getComputedStyle(button).fontFamily;button.style.fontSize=Math.max(.1,Math.min(Math.max(0,height*.5-10)*.8,Math.max(0,width*.9-22)/Math.max(1,ctx.measureText(button.textContent).width)*44))+'px';button.style.whiteSpace='nowrap';return;}
+  if(this.profile.actionOnly){const button=this.container.querySelector('.tile-action');if(!button)return;const key=JSON.stringify([width,height,button.textContent,getComputedStyle(button).fontFamily]);if(key===this.fitSignature)return;this.fitSignature=key;const ctx=Instrument.measure||(Instrument.measure=document.createElement('canvas').getContext('2d'));ctx.font='500 44px '+getComputedStyle(button).fontFamily;button.style.fontSize=Math.max(.1,Math.min(Math.max(0,height*.5-10)*.8,Math.max(0,width*.9-22)/Math.max(1,ctx.measureText(button.textContent).width)*44))+'px';button.style.whiteSpace='nowrap';return;}
   const n=this.nodes,offline=this.box.hidden&&this.offline;
   const title=(offline?offline.querySelector('strong')?.textContent:n['instrument-label'].textContent)||this.profile.title||'',value=(offline?offline.querySelector('span')?.textContent:n['instrument-value'].textContent)||'',unit=offline?'':n['instrument-unit'].textContent;
   const chart=!n.history.hasAttribute('hidden')&&!this.box.classList.contains('frameless')&&!offline,meter=!n.meter.hidden&&!this.box.classList.contains('frameless')&&!offline;
@@ -48,7 +50,7 @@ export class Instrument {
   n.history.style.height=f.chart+'px';n.meter.style.height=f.meter+'px';n.meter.style.margin=(3*f.scale)+'px 0';
   if(this.offline){this.offline.style.padding=(12*f.scale)+'px';this.offline.style.setProperty('--offline-title',f.title+'px');this.offline.style.setProperty('--offline-value',(f.value*16/44)+'px');}
  }
- hide(message=t('Keine aktuellen Daten')){const wasVisible=!this.box.hidden;this.box.hidden=true;this.lastPulse=0;if(wasVisible)this.series.reset();this.nodes.history.toggleAttribute('hidden',true);if(this.offline){const titleText=this.profile?.title||(this.field?fieldLabel(this.field):''),signature=titleText+'\n'+message;if(signature!==this.offlineSignature){this.offlineSignature=signature;this.offline.replaceChildren();const title=document.createElement('strong');title.textContent=titleText;const text=document.createElement('span');text.textContent=message;this.offline.append(title,text);}this.offline.hidden=false;}this.fit();}
+ hide(message=t('Keine aktuellen Daten')){clearTimeout(this.warningTimer);this.warningVisibleUntil=0;this.container.classList.remove('warning-revealed');this.box.classList.remove('warning-hold');clearWarningFrame(this);this.container.classList.remove('outside-value-range');const wasVisible=!this.box.hidden;this.box.hidden=true;this.lastPulse=0;if(wasVisible)this.series.reset();this.nodes.history.toggleAttribute('hidden',true);if(this.offline){const titleText=this.profile?.title||(this.field?fieldLabel(this.field):''),signature=titleText+'\n'+message;if(signature!==this.offlineSignature){this.offlineSignature=signature;this.offline.replaceChildren();const title=document.createElement('strong');title.textContent=titleText;const text=document.createElement('span');text.textContent=message;this.offline.append(title,text);}this.offline.hidden=false;}this.fit();}
  unavailable(){this.field=null;this.profile=null;this.configSignature='unavailable';this.hide(t('Quelle nicht mehr vorhanden'));}
  sample(){
   const f=this.field;
@@ -63,7 +65,7 @@ export class Instrument {
   const f=this.field,n=this.nodes,number=chartNumber(f,reading);
   if(!canChart(f)||!(this.profile.history||this.profile.visual?.style==='spark')||number==null){n.history.toggleAttribute('hidden',true);return;}
   const context=example?'preview':String(data.demo)+':'+data.historyEpoch+':'+(reading.label||f.id);
-  if(example){if(this.series.context!=='preview'){this.series.reset();const end=Date.now();for(let i=0;i<=120;i++){const wave=Math.sin(i/7)*.7+Math.sin(i/2.5)*.3;this.series.push(number+(i===120?0:wave*Math.max(Math.abs(number)*.08,1)),end-60000+i*500,context);}}}
+  if(example){if(this.series.context!=='preview'){this.series.reset();const end=Date.now();const count=Math.ceil(this.series.duration/500);for(let i=0;i<=count;i++){const wave=Math.sin(i/7)*.7+Math.sin(i/2.5)*.3;this.series.push(number+(i===count?0:wave*Math.max(Math.abs(number)*.08,1)),end-this.series.duration+i*500,context);}}}
   else this.series.push(number,data.sampleAt,context);
   const plot=this.series.geometry(f.ratio);n.history.toggleAttribute('hidden',!plot);if(!plot)return;
   n['history-path'].setAttribute('d',plot.path);n['history-tip'].setAttribute('cx',plot.tip.x);n['history-tip'].setAttribute('cy',plot.tip.y);
@@ -83,5 +85,5 @@ export class Instrument {
   this.drawHistory(data,reading,example);decorate(this,example?{...data,sampleAt:Date.now(),values:{[f.id]:reading}}:data);this.fit();
   const pulse=reading.pulse||0,sampleAt=Number(data.sampleAt)||0;if(!example&&pulse&&pulse!==this.lastPulse&&sampleAt-pulse>=0&&sampleAt-pulse<650){this.box.classList.remove('hit');void this.box.offsetWidth;this.box.classList.add('hit');}this.lastPulse=pulse;
  }
- dispose(){this.disposed=true;this.observer.disconnect();this.box.remove();this.offline?.remove();this.series.reset();}
+ dispose(){clearTimeout(this.warningTimer);clearWarningFrame(this);this.disposed=true;document.removeEventListener('languagechange',this.languageChanged);this.observer.disconnect();this.box.remove();this.offline?.remove();this.series.reset();}
 }

@@ -17,14 +17,14 @@ test('history uses quantitative single values, heart rate default, display units
  for(const value of [0,50,100])assert.equal(transparency(String(value)),value);
 });
 
-test('history stays bounded, ignores duplicate SSE frames, clears gaps and separates contexts',()=>{
+test('history stays bounded, ignores duplicate SSE frames, preserves gaps and separates contexts',()=>{
  const s=new HistorySeries();
  for(let at=10000;at<=130000;at+=100)s.push(at/1000,at,'player');
  assert.ok(s.points.length<=122);assert.ok(s.points[0].at>=70000);
  const old=JSON.stringify(s.points);s.push(900,130000,'player');s.push(800,129999,'player');assert.equal(JSON.stringify(s.points),old);
  const curve=s.geometry();assert.ok(curve.path.includes('L'));assert.doesNotMatch(curve.path,/NaN|Infinity/);assert.ok(curve.tip.y>=4&&curve.tip.y<=30);
  s.push(20,130500,'ship');assert.equal(s.points.length,1);
- s.push(10,133000,'ship');assert.equal(s.points.length,1);
+ s.push(10,133000,'ship');assert.equal(s.points.length,2);assert.equal((s.geometry().path.match(/M/g)||[]).length,2);
  s.push(null,133500,'ship');assert.equal(s.geometry(),null);
  s.push(0,134000,'ship');const flat=s.geometry(true);assert.equal(flat.min,0);assert.equal(flat.max,100);assert.ok(Number.isFinite(flat.tip.y));
 });

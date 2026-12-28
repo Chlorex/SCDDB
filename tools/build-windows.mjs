@@ -38,7 +38,7 @@ for(const [location,spec]of Object.entries(lock.packages)){
  const dest=path.join(licenseRoot,'npm',info.name.replaceAll('/','__'));fs.mkdirSync(dest,{recursive:true});for(const name of licenses)fs.copyFileSync(path.join(dir,name),path.join(dest,name));
  dependencies.push({name:info.name,version:spec.version,license:info.license});
 }
-fs.writeFileSync(path.join(output,'VERSION.json'),JSON.stringify({product:'SCDDB',project:'www.Projekt1492.de',website:'https://www.Projekt1492.de',version,platform:'win-x64',node:'24.24.0',sdk:'5.0.4',instruments:210,categories:16,dependencies},null,2));
+fs.writeFileSync(path.join(output,'VERSION.json'),JSON.stringify({product:'SCDDB',project:'www.Projekt1492.de',website:'https://www.Projekt1492.de',version,platform:'win-x64',node:'24.24.0',sdk:'5.0.5',instruments:210,categories:16,dependencies},null,2));
 fs.copyFileSync(path.join(workspace,'.cache/datenkatalog.md'),path.join(output,'DATENKATALOG.md'));
 
 run('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(workspace,'tools/build-desktop.ps1'),'-OutputDirectory',output],workspace);

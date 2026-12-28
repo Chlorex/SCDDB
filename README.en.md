@@ -1,5 +1,14 @@
 # SCDDB – Star Citizen Data DashBoard
 
+## 0.8.7
+
+Version 0.8.7 combines dashboard, transparent window overlay and OBS browser source improvements. OBS settings now include the entire overlay. 191 actions have searchable translations in three languages. Warnings can reveal hidden overlay tiles for five seconds. The external shortcut helper can be rolled back with SCDDB_HOTKEY_MODE=legacy. Uses SDK 5.0.5. Use borderless windowed mode and matching privileges for the window overlay. Reliable shortcut delivery inside Star Citizen still requires practical verification.
+
+## 0.8.7-001 · SDK 5.0.5 and the entire overlay in OBS
+
+Under 05 / Dashboard, copy the fixed URL for a transparent browser source of the entire overlay. Add it in OBS at your scene resolution, for example 1920 × 1080. Tiles, positions, sizes, colours, transparency, histories and warnings update live. The source has no editing handles and cannot trigger game actions. Visibility is independent; optionally, OBS follows the hotkey of an open overlay window. It follows the active overlay tab by default, with a fixed dashboard available as an alternative. SDK paths and build metadata now use 5.0.5. The telemetry schema is unchanged.
+
+
 ## 0.8.6-008-Test
 
 Automatic tab selection by movement, crew role and operator mode. Four pixel distances show the space to the grid edges while dragging. Editing survives brief focus loss. Fixed browser launch, theme selection and translated section headings.
@@ -176,3 +185,7 @@ Star Citizen® is a trademark of Cloud Imperium Rights LLC. In-game names and de
 [0.8.5.3 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.3.md)
 
 [0.8.5.4 — local build / lokaler Build / compilation locale](docs/local-build-0.8.5.4.md)
+
+Use Borderless Windowed for the window overlay. Run the game and SCDDB normally at the same privilege level; SCDDB requests no elevation. A separate helper at the same privilege level checks only the configured shortcut without suppressing input or accessing the game. Click-through and interactive mode remain selectable per window. To roll back, set `SCDDB_HOTKEY_MODE=legacy` before restarting SCDDB; this restores RegisterHotKey without the helper. OBS browser sources remain available independently. In-game shortcut delivery still needs practical verification.
+
+The helper uses no DLL injection, game memory access or rendering hooks. Configure the full OBS overlay under OBS settings. Warnings reveal hidden overlay tiles for five seconds with a flashing red border and optional fullscreen animation. Game-menu suppression keeps priority.

@@ -4,7 +4,7 @@ function programTheme(settings){
  if(!document.body.matches('.setup,.dashboard'))return;
  const theme=themes.find(v=>v.id===settings.globalTheme)||defaultTheme;
  for(const [i,key] of ['accent','text','panel','damage'].entries())document.documentElement.style.setProperty('--ui-'+key,theme.colors[i]);
- if(location.pathname==='/dashboard'){document.querySelector('#program-theme')?.remove();return;}
+ if(location.pathname==='/dashboard'||document.body.classList.contains('obs-entire-overlay')){document.querySelector('#program-theme')?.remove();return;}
  let select=document.querySelector('#program-theme');
  if(!select){select=document.createElement('select');select.id='program-theme';select.setAttribute('aria-label','Design');document.querySelector('.version-language,.dash-actions')?.append(select);}
  if(!select.options.length)for(const item of themes)select.add(new Option(item.name,item.id));
